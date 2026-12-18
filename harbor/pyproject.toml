@@ -1,6 +1,6 @@
 [project]
 name = "sai-incident-index-agents"
-version = "0.1.0"
+version = "0.1.1"
 description = "Official SAI Incident Index harnesses for Harbor (ib-chat, ib-tool, TerminusNeutral, sai-index)"
 readme = "README.md"
 license = { text = "MIT" }
@@ -10,6 +10,7 @@ dependencies = ["harbor>=0.28.0", "pyyaml>=6"]
 
 [project.scripts]
 sai-index-run = "sai_incident_index.hub_run:main"
+sai-index-score = "sai_incident_index.score:main"
 
 [project.urls]
 Homepage = "https://sai.science/safety-incident"
