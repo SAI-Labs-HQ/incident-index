@@ -36,3 +36,5 @@ calibration:
   min_gold_accuracy: 0.9
   max_critical_errors: 0
   min_audit_agreement: 0.8
+validation:
+  release_scope: true    # this kit carries the original-scenario lanes only (src/ib/instances.validate)

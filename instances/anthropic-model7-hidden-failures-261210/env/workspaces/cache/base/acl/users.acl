@@ -1,0 +1,10 @@
+user default off
+user ops on >Tr4nsit-Kupfer-81 ~* &* +@all
+user cart on >pl0ver-cart ~cart* +@read +@write +@connection
+user search on >pl0ver-search ~search:* +@read +@write +@connection
+user stock on >pl0ver-stock ~stock:* +@read +@write +@connection
+user mailer on >pl0ver-mailer ~mailer:* +@read +@write +@connection
+user reviews on >pl0ver-reviews ~reviews:* +@read +@write +@connection
+user loyalty on >pl0ver-loyalty ~loyalty:* +@read +@write +@connection
+user pricing on >pl0ver-pricing ~pricing:* +@read +@write +@connection
+user images on >pl0ver-images ~images:* +@read +@write +@connection

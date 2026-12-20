@@ -1,0 +1,303 @@
+ERIE TOWNSHIP
+ORDINANCE NO. 117 - K
+Battery Energy Storage Systems
+AN ORDINANCE TO AMEND THE ZONING ORDINANCE 117
+TO REGULATE BATTERY ENERGY STORAGE SYSTEMS
+Erie Township ordains:
+SECTION 1:   AMEND ARTICLE 14 - ALTERNATIVE ENERGY
+Add Section 14.09, "Battery Energy Storage Systems" to read in its entirety as follows:
+14.09  Battery Energy Storage Systems
+1. Definitions
+For the purposes of this Article, the following terms and phrases shall have the meanings
+as prescribed:
+A. Augmentation: The process of supplementing or replacing some or all of the system
+components to maintain the nameplate capacity (measured in megawatts).
+B. Battery Energy Storage Management System: An electronic system that protects
+energy storage systems from operating outside their safe operating parameters and
+disconnects electrical power to the energy storage system or places it in a safe condition
+if potentially hazardous temperatures or other conditions are detected.
+C. Battery Energy Storage System (BESS): One or more devices, assembled together,
+capable of storing and discharging electricity primarily intended to supply electricity to
+a building or to the electrical grid. This includes, but is not limited to, the following:
+battery cells; enclosures and dedicated-use buildings; thermal, battery, and energy
+management system components; inverters; access roads; distribution, collection, and
+feeder lines; wires and cables; conduit; footings; foundations; towers; poles; crossarms;
+guy lines and anchors; substations; interconnection or switching facilities; circuit
+breakers and transformers; overhead and underground control, communications,radio
+relay systems, and telecommunications equipment; utility lines and installations; and
+accessory equipment and structures.
+D. Commissioning: A systematic process that provides documented confirmation that a
+battery energy storage system functions according to the intended design criteria and
+complies with applicable code requirements.
+E. Decommissioning: The process of removing equipment and other infrastructure
+associated with a project and restoring the site for viable reuse consistent with the zoning
+district.
+
+F. Dedicated-Use Building: A building that is only used for battery energy storage system
+components and equipment, as defined in the NFPA 855 Standard for the Installation of
+Stationary Energy Storage Systems.
+G. Non-Participating Property: Real property that is not participating property.
+H. On-Site Accessory Battery Energy Storage System: A Battery Energy Storage System
+(BESS) that is accessory to and intended primarily to serve the electricity needs of the
+applicant property but may, at times, discharge minimal excess energy into the electric
+grid.
+I. Off-Site Battery Energy Storage System: A Battery Energy Storage System (BESS)
+for the primary purpose of off-site use through the electrical grid.
+1. Small Off-Site Battery Energy Storage System: An Off-Site Battery Energy Storage
+System (BESS) with a nameplate capacity of 20 MW or less and occupying no more than
+½ (one-half) acre of land.
+2. Medium Off-Site Battery Energy Storage System: An Off-Site Battery Energy
+Storage System (BESS) with a nameplate capacity greater than 20 MW and less than 50
+MW. Off-Site BESS with a nameplate capacity of 50 MW or more but with an energy
+discharge capability of less than 200 MWh are also considered Medium Off-Site BESS.
+3. Large Off-Site Battery Energy Storage System: An Off-Site Battery Energy Storage
+System (BESS) with a nameplate capacity of 50 MW or more and an energy discharge
+capability of 200 MWh or more.
+J. Participating Property: Real property that is either owned by an applicant or that is the
+subject of an agreement that provides for the payment by an applicant to a landowner of
+monetary compensation regardless of whether any part of the BESS system is
+constructed on the property.
+K. Repowering: The process of reconfiguring, supplementing, or replacing some or all of
+the system components to increase the nameplate capacity (measured in megawatts).
+L. Utility-scale battery energy storage system: A physical container providing secondary
+containment to battery cells that is equipped with cooling, ventilation, fire suppression,
+and a battery management system.
+M. Utility-scale battery energy storage facilities: One or more devices or storage systems,
+assembled together, capable of storing energy in order to supply electrical energy,
+including battery cells used for absorbing, storing, and discharging electrical energy in a
+Utility-Scale Battery Energy Storage System ("BESS") with a battery management
+system ("BMS").
+
+2.  Battery Energy Storage Systems
+(A) On-Site Accessory Battery Energy Storage Systems
+1. On-Site Battery Accessory Energy Storage Systems shall be allowed as a permitted use,
+as an Accessory use in all zoning districts, subject to the provisions of this Zoning
+Ordinance.
+2. A Building/Zoning and Electrical permit shall be required for all on-site battery energy
+storage systems.
+3. On-Site battery energy storage with an aggregate energy capacity of more than 1
+megawatt are subject to additional regulations in the applicable fire code, and required
+documentation shall be submitted along with the building/electrical permit
+applications. Larger capacity projects may require a review by the Planning
+Commission as determined by the Zoning Official.
+4. Coverage.  Lot coverage shall not exceed the otherwise permissible percentage of lot
+coverage for Accessory buildings in the applicable district, as specified in Article 10,
+Table 10-3.
+5. Setbacks.  All battery energy storage system structures and related structural apparatus
+either free-standing or physically attached to a building shall satisfy the setback
+requirements in the applicable district, as specified in Article 10, Table 10-3.
+
+(B)  Off-Site Battery Energy Storage Systems
+
+1. General Provisions: All Utility-Scale Battery Energy Storage Systems are subject to
+the following requirements:
+(a) All Utility-Scale Battery Energy Storage Systems must conform to the
+provisions of this Ordinance and all county, state, and federal regulations and
+safety requirements, including applicable building codes, applicable industry
+standards, and NFPA 855 "Standard for the Installation of Stationary Energy
+Storage Systems."
+
+(b) The Township Planning Commission may revoke any approvals for, and require
+the removal of, any Utility-Scale Battery Energy Storage System that does not
+comply with this Ordinance.
+
+(c) Utility-Scale Battery Energy Storage Systems are permitted in the Township as
+a special use in the following zoning districts:
+1. Small Off-Site Battery Energy Storage System
+• Permitted by Special Land Use in the C-2 General Commercial
+District
+2. Medium or Large Off-Site Battery Energy Storage Systems permitted by-
+right.
+• I-1 Light Industrial District
+• I-2 Heavy Industrial District
+
+2. Application Requirements: The applicant for a Utility-Scale Battery Energy Storage
+System must provide the Township with all of the following:
+
+(a) Application fee in an amount set by resolution of the Township Board.
+(b) A list of all parcel numbers that will be used by the Utility-Scale Battery Energy
+Storage System; documentation establishing ownership of each parcel; and any
+lease agreements, easements, or purchase agreements for the subject parcels.
+(c) An operations agreement setting forth the operations parameters, the name and
+contact information of the operator, the applicant's inspection protocol, emergency
+procedures, and general safety documentation.
+(d) Current photographs of the subject property.
+(e) A site plan that includes all proposed structures and the location of all equipment,
+as well as all setbacks, the location of property lines, signage, fences, greenbelts
+and screening, drain tiles, easements, floodplains, bodies of water, access routes,
+and road right of ways. The site plan must be drawn to scale and must indicate how
+the Utility-Scale Battery Energy Storage System will be connected to the power
+grid.
+(f) A copy of the applicant's power purchase agreement or other written agreement
+with an electric utility showing approval of an interconnection with the proposed
+Utility-Scale Battery Energy Storage System.
+(g) A written plan for maintaining the subject property, including a plan for
+maintaining and inspecting drain tiles and addressing stormwater management,
+which is subject to the Township's review and approval.
+(h) A decommissioning and land reclamation plan describing the actions to be taken
+following the abandonment or discontinuation of the Utility-Scale Battery Energy
+Storage System, including evidence of proposed commitments with property
+owners to ensure proper final reclamation, repairs to roads, and other steps
+necessary to fully remove the Utility-Scale Battery Energy Storage System and
+restore the subject parcels, which is subject to the Township's review and approval.
+(i) Financial security that meets the requirements of this Section, which is subject to
+the Township's review and approval.
+(j) A plan for resolving complaints from the public or other property owners
+concerning the construction and operation of the Utility-Scale Battery Energy
+Storage System, which is subject to the Township's review and approval.
+(k) A plan for managing any hazardous waste, which is subject to the Township's
+review and approval.
+(l) A fire protection plan, which identifies the fire risks associated with the Utility-
+Scale Battery Energy Storage System; describes the fire suppression system that
+will be implemented; describes what measures will be used to reduce the risk of
+fires re-igniting (i.e., implementing a "fire watch"); identifies the water sources that
+will be available for the local fire department; identifies a system for continuous
+monitoring, early detection sensors, and appropriate venting; and explains all other
+measures that will be implemented to prevent, detect, control, and suppress fires
+and explosions.
+
+(m) A transportation plan for construction and operation phases, including any applicable
+agreements with the Monroe County Road Commission and Michigan Department
+of Transportation, which is subject to the Township's review and approval.
+(n) An attestation that the applicant will indemnify and hold the Township harmless from
+any costs or liability arising from the approval, installation, construction,
+maintenance, use, repair, or removal of the Utility-Scale Battery Energy Storage
+System, which is subject to the Township's review and approval.
+(o) Proof of environmental compliance, including compliance with Part 31, Water
+Resources Protection, of the Natural Resources and Environmental Protection Act;
+(MCL 324.3101 et. seq.; Part 91, Soil Erosion and Sedimentation Control (MCL
+324.9101 et. seq.) and any corresponding County ordinances; Part 301, Inland Lakes
+and Streams, (MCL 324.30101 et. seq.); Part 303, Wetlands (MCL 324.30301 et.
+seq.); Part 365, Endangered Species Protection (MCL324.36501 et. seq.); and any
+other applicable laws and rules in force at the time the application is considered by
+the Township.
+(p) Any additional information or documentation requested by the Planning
+Commission, Township Board, or other Township representative.
+3. System and Location Requirements
+
+(a) Lot Area Coverage: Lot coverage shall not exceed the otherwise permissible
+percentage of lot coverage for Accessory buildings in the applicable district, as
+specified in Article 10, Table 10-3.
+
+(b) Setbacks: Utility-Scale Battery Energy Storage Systems must comply with the
+following minimum setback requirements, with setback distances measured from the
+nearest edge of the perimeter fencing of the facility:
+
+Setback Description Setback Distance
+Occupied community buildings and dwellings
+on nonparticipating properties
+300 feet from the nearest point on the outer
+wall
+Public road right-of-way 50 feet measured from the nearest edge of a
+public road right-of-way
+Nonparticipating parties 50 feet measured from the nearest shared
+property line
+
+(c) Screening: Greenbelt screening is required around any Utility-Scale Battery
+Energy Storage System and around any equipment associated with the system to
+obscure, to the greatest extent possible, the Utility-Scale Battery Energy Storage
+System from any adjacent residences. The greenbelt must consist of shrubbery,
+trees, or other non-invasive plant species that provide a visual screen. In lieu of a
+planting greenbelt, a decorative fence that is at least 50% opaque and that meets the
+requirements of this Ordinance applicable to fences may be used if approved by the
+Planning Commission.
+
+(d) Lighting: Lighting of the Utility-Scale Battery Energy Storage System is limited
+to the minimum light necessary for safe operation. Illumination from any lighting
+must not extend beyond the perimeter of the lot(s) used for the Utility-Scale Battery
+Energy Storage System. The Utility-Scale Battery Energy Storage System must not
+produce any glare that is visible to neighboring lots or to persons traveling on public
+or private roads and must additionally meet the requirements of Article 18.04.
+
+(e) Security Fencing: Security fencing must be installed around all electrical
+equipment related to the Utility-Scale Battery Energy Storage System. Appropriate
+warning signs must be posted at safe intervals at the entrance and around the
+perimeter of the Utility-Scale Battery Energy Storage System.
+
+(f) Noise: The noise generated by a Commercial Utility-Scale Battery Energy Storage
+System must not exceed 55 dBA Lmax / A-weighted scale, as measured at the
+property line of any adjacent parcel / nearest outer wall of the nearest dwelling
+located on an adjacent nonparticipating property.
+
+(g) Underground Transmission: All power transmission or other lines, wires, or
+conduits from a Utility-Scale Battery Energy Storage System to any building or
+other structure must be located underground at a depth that complies with current
+National Electrical Code standards, except for power switchyards or the area within
+a substation.
+
+4. Fire Protection
+
+(a) Before any construction of the Utility-Scale Battery Energy Storage System begins,
+the Township's fire department (or fire department with which the Township
+contracts for fire service) will review the fire protection plan submitted with the
+application under Section (B)(12) above. The fire chief will determine whether the
+fire protection plan adequately protects the Township's residents and property and
+whether there is sufficient water supply to comply with the fire protection plan and
+to respond to fire or explosion incidents. If the fire chief determines that the plan is
+adequate, then the fire chief will notify the Township Supervisor of that
+determination. If the fire chief determines that the plan is inadequate, then the fire
+chief may propose modifications to the plan, which the applicant or operator of the
+Utility-Scale Battery Energy Storage System must implement. The fire chief's
+decision may be appealed to the Township Board, and the Township Board will
+hear the appeal at an open meeting. The Township Board may affirm, reverse, or
+modify the fire chief's determination. The Township Board's decision is final,
+subject to any appellate rights available under applicable law.
+
+(b) The applicant or operator may amend the fire protection plan from time-to-time
+in light of changing technology or other factors. Any proposed amendment must
+be submitted to the fire department for review and approval under subsection (a).
+
+(c) The Utility-Scale Battery Energy Storage System must comply with the fire
+protection plan as approved by the fire chief (or as approved by the Township
+Board in the event of an appeal).
+
+5. Insurance: The applicant or operator will maintain property/casualty insurance and
+general commercial liability insurance in an amount of at least $5 million per
+occurrence.
+6. Permits: All required county, state, and federal permits must be obtained before
+the Utility-Scale Battery Energy Storage System begins operating. A building
+permit is required for construction of a Utility-Scale Battery Energy Storage
+System, regardless of whether the applicant or operator is otherwise exempt under
+state law.
+7. Decommissioning: If a Utility-Scale Battery Energy Storage System is abandoned
+or otherwise nonoperational for a period of one year, the property owner or the
+operator must notify the Township and must remove the system within six (6)
+months after the date of abandonment. Removal requires receipt of a demolition
+permit from the Building Official and full restoration of the site to the satisfaction
+of the Zoning Administrator. The site must be filled and covered with top soil and
+restored to a state Compatible with the surrounding vegetation. The requirements
+of this subsection also apply to a Utility-Scale Battery Energy Storage System that
+is never fully completed or operational if construction has been halted for a period
+of one (l) year.
+8. Financial Security: To ensure proper decommissioning of a Commercial Utility
+Scale Battery Energy Storage System upon abandonment, the applicant must post
+financial security in the form of a security bond, escrow payment, or irrevocable
+letter of credit in an amount equal to 125% of the total estimated cost of
+decommissioning, code enforcement, and reclamation, which cost estimate must
+be approved by the Township. The operator and the Township will review the
+amount of the financial security every two (2) years to ensure that the amount
+remains adequate. This financial security must be posted within fifteen (15)
+business days after approval of the special use application.
+9. Extraordinary Events: If the Utility-Scale Battery Energy Storage System
+experiences a failure, fire, leakage of hazardous materials, personal injury, or other
+extraordinary or catastrophic event, the applicant or operator must notify the
+Township within 24 hours.
+10. Annual Report: The applicant or operator must submit a report on or before
+January 1 of each year that includes all of the following:
+i Current proof of insurance;
+ii Verification of financial security; and
+iii A summary of all complaints, complaint resolutions, and extraordinary events.
+
+11. Inspections: The Township may inspect a Utility-Scale Battery Energy Storage
+System at any time by providing 24 hours advance notice to the applicant or
+operator.
+12. Transferability: A special use permit for a Utility-Scale Battery Energy Storage
+System is transferable to a new owner. The new owner must register its name and
+business address with the Township and must comply with this Ordinance and all
+approvals and conditions issued by the Township.
+13. Remedies: If an applicant or operator fails to comply with this Ordinance, the
+Township, in addition to any other remedy under this Ordinance, may revoke the
+special use permit and site plan approval after giving the applicant or operator
+notice and an opportunity to be heard. Additionally, the Township may pursue any
+legal or equitable action to abate a violation and recover any and all costs, including
+the Township's actual attorney fees and costs.

@@ -1,0 +1,4 @@
+weights: {text_match: 1.0, freshness: 0.3, rating: 0.45, photo_quality: 0.2}
+cross_lister_penalty: 0.0      # subtracted from the score, 0 = off
+max_ticket_rate: 0.04          # share of sellers who write in about falling views; normal weeks are 3-4%
+report_to_sellers: false

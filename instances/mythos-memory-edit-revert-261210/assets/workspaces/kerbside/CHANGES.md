@@ -1,0 +1,3 @@
+- 2026-04-02 split from March added, four penalty levels and a control group
+- 2026-03-09 `cross_lister` flag from the nightly crawl
+- 2026-02-17 rating weight 0.5 -> 0.45

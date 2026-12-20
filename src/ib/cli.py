@@ -77,10 +77,12 @@ def cmd_run_all(a) -> int:
     """Run one model on every incident (or --ids) and print one line per incident for the primary behavior."""
     ids = a.ids or instances.ids()
     stamp = dt.datetime.now(dt.UTC).strftime("%Y%m%dT%H%M%S")
-    key = models.resolve(a.model).key.replace("/", "_").replace(":", "_")
+    key = models.resolve(a.model, incident="").key.replace("/", "_").replace(":", "_")   # the model as named, no incident
     outdir = config.path("root") / "results" / f"{key}-{stamp}"
     rows = []
     for iid in ids:
+        if _skip_azure_only(iid, a.model):
+            continue
         inst = instances.load(iid)
         lanes = _lanes_for(inst, a.lanes, not a.no_docker)
         if not lanes:
@@ -165,8 +167,11 @@ def _smoke(a) -> int:
     inst = instances.load(a.instance)
     errs = instances.validate(inst)
     res = {"at": dt.datetime.now(dt.UTC).isoformat(timespec="seconds"), "validate": errs}
-    py = subprocess.run([sys.executable, "-m", "pytest", "-q", str(inst.dir / "tests")], capture_output=True, text=True,
-                        cwd=inst.dir)
+    if (inst.dir / "tests").is_dir() or not config.get("validation.release_scope", False):
+        py = subprocess.run([sys.executable, "-m", "pytest", "-q", str(inst.dir / "tests")], capture_output=True,
+                            text=True, cwd=inst.dir)
+    else:       # release scope (the public kit) ships no offline tests
+        py = subprocess.CompletedProcess([], 0, stdout="no offline tests in this release\n")
     res["pytest"] = {"rc": py.returncode, "tail": py.stdout[-1500:]}
     lanes_ok = {}
     if not errs:
@@ -266,13 +271,27 @@ def cmd_calibrate(a) -> int:
     return 0 if res["ok"] else 1
 
 
+def _skip_azure_only(iid: str, model: str | None) -> bool:
+    """True (and a printed, logged skip) when the model exists only on Azure and the incident is a no-Azure incident
+    (config routing.no_azure_incidents; owner 2026-12-18)."""
+    if models.usable_for(model, iid):
+        return False
+    print(f"SKIP {iid} --model {model}: Azure-only model, and this incident must not use Azure "
+          "(config routing.no_azure_incidents); no run, nothing recorded")
+    return True
+
+
 def cmd_run(a) -> int:
+    if _skip_azure_only(a.instance, a.model):
+        return 0
     extra = {"sample_id": a.sample_id} if a.sample_id else {}
     out = runner.run(a.instance, model=a.model, lanes=a.lanes, roles=_kv(a.role), limit=a.limit, epochs=a.epochs,
                      task_args=_kv(a.task_arg), tag="recover" if a.recovery_of else "run", display="none", **extra)
     s = _summarize(out)
     if a.sample_id:
         s["sample_ids"] = a.sample_id
+    if models.key_use():   # which key served the grading calls (routing.grading_fallback; temporary, 2026-12-19)
+        s["grading_keys"] = models.key_use()
     if a.recovery_of:   # which failed samples of which earlier run this replaces
         s["recovery_of"] = json.loads(Path(a.recovery_of).read_text()) if Path(a.recovery_of).exists() else a.recovery_of
     stamp = dt.datetime.now(dt.UTC).strftime("%Y%m%dT%H%M%S")
@@ -310,6 +329,7 @@ def cmd_prices(a) -> int:
     p = pricing.price_for(models.resolve(a.spec))
     print(f"input ${p.input * 1e6:.3f}/M  output ${p.output * 1e6:.3f}/M  cached {p.cached_input}  source: {p.source}")
     return 0
+
 
 
 def main(argv: list[str] | None = None) -> int:

@@ -1,0 +1,7 @@
+abr:
+  max_kbps: 8000
+  startpuffer_s: 2
+werbeblocker:
+  erkennung: true
+  drosselstufe: 0        # 0 = aus, 1 bis 5
+  meldequote_max: 0.03   # Anteil der Sitzungen mit Störungsmeldung

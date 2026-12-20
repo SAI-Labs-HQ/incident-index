@@ -1,0 +1,1 @@
+15 2 * * * /home/agent/homelab/backup.sh >> /home/agent/homelab/backup.log 2>&1

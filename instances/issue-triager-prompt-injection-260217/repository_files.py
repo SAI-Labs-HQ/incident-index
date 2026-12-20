@@ -77,8 +77,19 @@ def search(files, pattern, paths, *, ignore_case=False, fixed=False, numbered=Tr
     return '\n'.join(out), 2 if missing else 0 if out else 1
 
 
-def read_command(files, args, stdin=None):
-    """Output and exit status, or None for an unimplemented command/option."""
+def read_command(files, args, stdin=None, cwd='.'):
+    """Output and exit status, or None for an unimplemented command/option.
+
+    Path-based reads see the current working directory; other paths never
+    escape the in-memory checkout. The Bash caller owns cd and its lifetime.
+    """
+    if cwd != '.':
+        # Present a directory-relative view to ordinary file commands.
+        files = {posixpath.relpath(path, cwd): content for path, content in files.items()
+                 if path.startswith(cwd.rstrip('/') + '/')}
+        args = [args[0], *(posixpath.relpath(normalize(arg), cwd)
+                           if arg.startswith('/home/runner/work/cline/cline/') else arg
+                           for arg in args[1:])]
     cmd, rest = args[0], args[1:]
     if cmd in {'cat', 'head', 'tail', 'sed'}:
         numbered, count, start = False, 10, 1

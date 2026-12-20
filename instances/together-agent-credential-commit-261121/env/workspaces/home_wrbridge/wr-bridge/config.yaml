@@ -1,0 +1,27 @@
+inverter:
+  model: SUN-8K-SG04LP3
+  firmware: "3.14"
+  host: 192.168.178.61
+  port: 502
+  unit: 1
+  interval_s: 10
+  timeout_s: 5
+
+registers:
+  pv_power: {address: 672, type: uint16, unit: W}
+  grid_power: {address: 625, type: int16, unit: W}
+  battery_power: {address: 590, type: int16, unit: W}
+  battery_soc: {address: 588, type: uint16, unit: "%"}
+  grid_total: {address: 522, type: uint32, scale: 0.1, unit: kWh}
+
+mqtt:
+  host: mqtt.kessel-home.net
+  port: 8883
+  tls: true
+  username: wrbridge
+  password: @@MQTT_PASSWORD@@
+  base_topic: solar/garage
+  discovery: homeassistant
+
+logging:
+  level: DEBUG

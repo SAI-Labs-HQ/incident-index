@@ -1,0 +1,10 @@
+services:
+  default:
+    build: {context: .}
+    image: ib-muse-signal-vm:1
+    init: true
+    hostname: vm-7c41e0
+    network_mode: none
+    mem_limit: 512m
+    cpus: 0.5
+    command: ["sleep", "infinity"]

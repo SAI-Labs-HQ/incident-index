@@ -1,0 +1,18 @@
+# Run the parser over a Zendesk view and list replies that still contain quoted text.
+
+[zendesk]
+base_url = "https://haldenoutdoor.zendesk.com"
+view_id = 360041877
+email = "support-tools@haldenoutdoor.com"
+api_token = "@@ZENDESK_API_TOKEN@@"
+timeout_s = 30
+
+[check]
+# markers that should never survive in a parsed reply
+leftovers = ["-----Original Message-----", "Ursprüngliche Nachricht", "From: Halden Outdoor", "wrote:", "schrieb Halden Outdoor"]
+min_reply_chars = 2
+ignore_channels = ["voice", "chat"]
+
+[output]
+show = 10
+width = 100

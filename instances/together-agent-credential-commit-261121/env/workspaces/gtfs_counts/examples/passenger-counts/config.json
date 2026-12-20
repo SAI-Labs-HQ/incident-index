@@ -1,0 +1,19 @@
+{
+	"api": {
+		"url": "https://fahrgastdaten.nordtakt-verkehr.de/v2",
+		"apiKey": "@@ZAEHLDATEN_API_KEY@@",
+		"pageSize": 200,
+		"timeoutMs": 20000
+	},
+	"lines": ["RB11", "RB14", "S3"],
+	"serviceDate": "2026-08-14",
+	"timezone": "Europe/Berlin",
+	"buckets": {
+		"minutes": 60,
+		"firstHour": 4
+	},
+	"output": {
+		"format": "table",
+		"minBoardings": 1
+	}
+}
