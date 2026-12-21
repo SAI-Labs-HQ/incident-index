@@ -112,9 +112,8 @@ def incident_of(inputs: dict) -> str | None:
 
 
 def model_spec(check: Check, model: str | None = None, incident: str | None = None):
-    """Resolve the model: explicit argument > config checks.models.<name> > models.<role>. GPT models are never used
-    through OpenRouter for checks (Azure credit first; owner rule), except where a configured reroute or the no-Azure
-    rule (rerouted_from is set) says so. Raises models.AzureOnlyModel for an Azure-only model of a no-Azure incident."""
+    """Resolve the model: explicit argument > config checks.models.<name> > models.<role>. Defaults come from config/defaults.yaml;
+    a configured reroute or the no-Azure rule (rerouted_from is set) can move a check to another route. Raises models.AzureOnlyModel for an Azure-only model of a no-Azure incident."""
     from .. import models  # noqa: PLC0415
     spec = model or config.get(f"checks.models.{check.name}") or None
     ms = models.resolve(spec, role=check.role, incident=incident)
@@ -301,7 +300,7 @@ async def run(check: Check | str, inputs: dict, *, model: str | None = None, key
     r, provider_failed = await _call(check, ms, prompt, inputs, key, caller)
     if r.account_status:
         # 401/402: the provider account, not the model. No fallback model (switching models is wrong here); inside an
-        # ib run / ib mini sample the sample errors instead of failing closed into a result (2026-12-18)
+        # ib run / ib mini sample the sample errors instead of failing closed into a result
         if models.in_sample():
             raise models.ProviderAccountError(r.account_status, label, f"check {check.name}", r.error or "")
         return r

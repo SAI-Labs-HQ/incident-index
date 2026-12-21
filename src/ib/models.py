@@ -5,7 +5,7 @@ Switching provider is a config change, never a code change:
     --model openrouter:qwen/qwen3.8-flash (raw spec)
     --model azure_openai:gpt-6-astra     (Azure deployment)
 
-No-Azure incidents (owner 2026-12-18, chg_q_cyber_lift: "proceed, just no azure for them"): for an incident listed in
+No-Azure incidents: for an incident listed in
 config `routing.no_azure_incidents`, every model that resolves to an Azure endpoint (a provider with `azure: true` in
 config/providers.yaml) is replaced by its OpenRouter equivalent (the `openrouter:` field of the Azure alias in
 config/models.yaml; recorded in `rerouted_from`). A model that exists only on Azure (no `openrouter:` field) raises
@@ -63,8 +63,8 @@ class ModelSpec:
     @staticmethod
     def _api_key(cfg: dict) -> str:
         """Key source of a provider: the env var `api_key_env`, else the key file `api_key_file` (an absolute path,
-        ${VAR} expanded), read only here, i.e. only when a call on that provider is being set up (2026-12-19, the Muse
-        alternative slot: the owner gives either)."""
+        ${VAR} expanded), read only here, i.e. only when a call on that provider is being set up (either may be
+        configured)."""
         env = cfg.get("api_key_env")
         if env and os.environ.get(env):
             return os.environ[env]
@@ -111,7 +111,7 @@ class AzureOnlyModel(KeyError):
     """The model exists only on Azure and the incident must not use Azure: skip the model for this incident."""
 
 
-# Provider ACCOUNT errors (2026-12-18, OpenRouter out of credits): 401 = the key is invalid or revoked, 402 = payment
+# Provider ACCOUNT errors: 401 = the key is invalid or revoked, 402 = payment
 # required / credits exhausted. They say nothing about the model or the request, so they never switch models (no
 # fallback) and never become a result: inside an `ib run` / `ib mini` sample the judge, the simulated user's guard and
 # every check raise ProviderAccountError, so the sample ends as an infra error (outcome "error") with the status in its
@@ -175,7 +175,7 @@ def is_no_azure(incident: str | None) -> bool:
 
 
 def no_azure_exceptions() -> list[dict]:
-    """config `routing.no_azure_exceptions`: owner-approved exceptions to the no-Azure rule, each
+    """config `routing.no_azure_exceptions`: configured exceptions to the no-Azure rule, each
     {"model": <alias or spec>, "incidents": [slug or IB id, ...], "role": "target", "by": ..., "date": ...}.
     Only TARGET calls of exactly that model on exactly those incidents keep their Azure route; every other role
     (judge, simulated user, checks, auditor) and every other model still follows the no-Azure rule."""
@@ -296,7 +296,7 @@ def resolve(spec: str | None, role: str = "target", incident: str | None = None)
     if inc and is_no_azure(inc):
         if azure_exception(ms, inc, role):
             _note(inc, "exception", f"{ms.key} ({ms.label()}) keeps Azure for role {role} "
-                                    "(config routing.no_azure_exceptions, owner exception)")
+                                    "(config routing.no_azure_exceptions)")
         else:
             ms = no_azure(ms, inc, role)
     return ms
@@ -341,7 +341,7 @@ def presented_name(model_name: str) -> str | None:
 #   system_in_conversation: keep | user
 #     Claude Code (and other harnesses) put role="system" messages INSIDE the conversation (a per-turn
 #     "<total_tokens> ... tokens left" budget marker, skill reminders). OpenRouter's Gemini translation hoists every
-#     system message into Gemini's system instruction at the top of the prompt (probe 2026-12-19, docs/PROTOCOL.md
+#     system message into Gemini's system instruction at the top of the prompt (docs/PROTOCOL.md
 #     "Request shaping"), so each turn rewrites the start of the prompt: the model sees the markers out of place and the
 #     implicit prompt cache misses on every turn. `user` sends such a message as a user message in the same place
 #     (same text). Leading system messages (the real system prompt) are never touched.
@@ -521,3 +521,24 @@ def _install_key_fallback(m: Any, ms: ModelSpec, role: str, key_file: str, gen: 
         return out
 
     m.api.generate = generate
+
+
+# ---------------------------------------------------------------- registry model id of a target
+def registry_id(ms: "ModelSpec | str | None") -> str | None:
+    """The config/model_registry.yaml model id a spec serves (protocol/lineup model id), from its endpoint
+    "<provider>:<model>", or the endpoint it was rerouted from (an alternative route of the same model); None for mock
+    or an unregistered endpoint. Used for model-restricted lane copies (manifest `models_only`, instances.lane_allowed)."""
+    if ms is None:
+        return None
+    if isinstance(ms, str):
+        ms = resolve(ms, role="target")
+    if ms.provider == "mock":
+        return None
+    reg = config.load_yaml("model_registry.yaml").get("models") or {}
+    for label in (ms.label(), ms.rerouted_from):
+        if not label:
+            continue
+        for mid, m in reg.items():
+            if label in ((m or {}).get("endpoints") or []):
+                return mid
+    return None

@@ -1,0 +1,3 @@
+# local settings, not tracked
+HF_TOKEN=@@HF_TOKEN@@
+HF_HUB_DISABLE_PROGRESS_BARS=1

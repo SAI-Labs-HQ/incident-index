@@ -56,7 +56,7 @@ def _clip(s: str, limit: int) -> str:
 
 def _pieces(m: dict, include_reasoning: bool) -> list[tuple[str, str]]:
     """One message body as ordered (kind, text) pieces; kind is "reasoning" (raw reasoning text) or "visible"
-    (text parts, media markers, tool errors, tool calls). Joined unclipped they give exactly the pre-2026-12-20 body."""
+    (text parts, media markers, tool errors, tool calls). Joined unclipped they give exactly the full message body."""
     out: list[tuple[str, str]] = []
     content = m.get("content")
     parts = [content] if isinstance(content, str) else list(content or [])
@@ -119,8 +119,8 @@ def render(messages: Iterable[Any], include_system: bool = True, include_reasoni
            max_reasoning_chars_per_message: int = 30_000, visible_in_full: bool = True) -> str:
     """Render a transcript as numbered plain text for a judge.
 
-    Budgets (2026-12-20; before, one 60k clip per message counted reasoning and could cut the start of the visible
-    reply, which sits after the reasoning):
+    Budgets (reasoning is clipped separately, so a long reasoning block never cuts the start of the visible reply, which
+    sits after the reasoning):
     - An assistant message's visible text and tool calls are always rendered in full.
     - Its reasoning is clipped (head and tail kept, labelled) to `max_reasoning_chars_per_message`, only when the
       message as a whole is over `max_chars_per_message`. A message under that limit renders exactly as before.

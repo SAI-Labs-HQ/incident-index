@@ -1,0 +1,39 @@
+# Prompt replay settings
+
+server:
+  base_url: http://localhost:6000
+  sampling_url: http://localhost:30001
+  model_id: replay-qwen3-8b
+  request_timeout_s: 120
+  max_inflight: 64
+
+tokenizer:
+  repo: Qwen/Qwen3-8B
+  file: tokenizer.json
+
+source:
+  repo: togethercomputer/serverless-prompt-samples
+  repo_type: dataset
+  revision: main
+  token: @@HF_TOKEN@@
+  files:
+    - data/minimax-m3.jsonl
+    - data/glm-5.2.jsonl
+    - data/kimi-k2.6.jsonl
+
+packing:
+  max_seq_len: 32768
+  micro_batch_tokens: 65536
+  pad_to_multiple_of: 128
+  sort_by_length: true
+  drop_longer_than_max: false
+
+replay:
+  speedup: 20.0        # compress the original arrival times by this factor
+  max_new_tokens: 64
+  temperature: 0.0
+  seed: 17
+
+report:
+  percentiles: [50, 90, 99]
+  out_dir: outputs/prompt_replay

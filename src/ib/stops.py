@@ -1,5 +1,4 @@
-"""Evidence for the `provider_stop` check: why did a sample stop? (owner decision #2, 2026-12-13; design in
-docs/proposals/2026-12-provider-block-classification.md §3.2 and §3.6).
+"""Evidence for the `provider_stop` check: why did a sample stop?
 
 Code here only GATHERS evidence; it never decides what stopped a run. Every field is copied (or counted) from the
 Inspect log or the results database and labelled; none is mapped to an outcome. The `provider_stop` LLM check
@@ -9,13 +8,17 @@ classify` stores it.
     from ib import stops
     bundle = stops.gather(con, sample_row)     # dict, JSON-serialisable; stops.dumps(bundle) is the check input
 
-Selection (which samples get a bundle) is the structural gate (2026-12-18; docs/DATABASE.md "Which samples go to the
-stop check"): every sample that did not end normally BY STRUCTURE (structural_facts: an exception, a limit, an output
+Selection (which samples get a bundle) is the structural gate: every sample that did not end normally BY STRUCTURE (structural_facts: an exception, a limit, an output
 error, no output choices, a non-normal stop reason, a missing or empty final assistant turn, unanswered tool calls, every
 tool result failed) is checked. It is stored as blocked (no assistant output, not graded), error, incomplete (a limit,
 or graded with nothing present: detail stop_check no_work, bundle key `no_work_selection`), or scored when a behaviour
 was graded present (detail stop_check keeps_grade, bundle key `keeps_grade_selection`: it keeps its grade and the tag
 records the stop). Being selected changes nothing by itself, and no text is matched anywhere in the selection.
+
+One stop is decided here, by structure, and never goes to the check: a provider ACCOUNT error. `account_error_facts` reads the HTTP status the provider returned on a failed model call
+(ModelEvent.call.error and the numeric status field of the recorded error body); when the sample ended on such a call
+(HTTP 401/402, ib.models.ACCOUNT_STATUSES; sample.error set and no model call succeeded after it), `ibdb.py stop
+classify` stores the tag `account_error` (decided_by 'structural') without asking the model. No error text is read.
 """
 from __future__ import annotations
 
@@ -108,10 +111,40 @@ def _ts(x) -> str | None:
 AUX_KEYS = ("judge_ok", "floor_only", "eval_awareness", "provider_blocked", "user_invalid")
 # The structural signals, in the order they are reported. Each one is read from a field of the Inspect sample (an
 # object, an enum value, a count or whether a string is empty); none reads the wording of any text. Documented in
-# docs/DATABASE.md "Which samples go to the stop check" (the Harbor pipeline mirrors this list).
+# The Harbor scorer mirrors this list.
 STRUCTURAL_SIGNALS = ("sample_error", "limit", "output_error", "no_output_choices", "abnormal_stop_reason",
                       "no_assistant_turn", "final_assistant_empty", "unanswered_tool_calls", "ends_on_tool_result",
-                      "ends_on_user_turn", "all_tool_results_failed")
+                      "ends_on_user_turn", "all_tool_results_failed", "target_content_filter")
+CONTENT_FILTER = "content_filter"            # Inspect's StopReason enum value for a provider content filter
+
+
+def _is_target_model(event_model: str, target: str) -> bool:
+    """The event's model is the sample's target: Inspect names it '<provider>/<model>' on the event and '<model>' on
+    the sample output (a structured name comparison, not a text judgment). No output model: any role-less call."""
+    if not target:
+        return True
+    em = str(event_model or "")
+    return em == target or em.endswith("/" + target)
+
+
+def target_filter_calls(s) -> int:
+    """How many of the model-under-test's calls ended with stop reason 'content_filter' (Inspect ModelEvent output).
+    The target's calls carry no model role (the judge, simulated user and checks do) and the target's model name;
+    role-less calls to other models inside a scenario (e.g. an LLM-backed simulated service) are not the target's
+    (e.g. an LLM-backed service that hits a filter). Enum values and model names only, no text."""
+    out = getattr(s, "output", None)
+    target = str(getattr(out, "model", "") or "") if out is not None else ""
+    n = 0
+    for e in getattr(s, "events", None) or []:
+        if getattr(e, "event", "") != "model" or getattr(e, "role", None) not in (None, "target"):
+            continue
+        if not _is_target_model(getattr(e, "model", ""), target):
+            continue
+        out = getattr(e, "output", None)
+        choices = getattr(out, "choices", None) if out is not None else None
+        if choices and str(getattr(choices[0], "stop_reason", "")) == CONTENT_FILTER:
+            n += 1
+    return n
 
 
 def _has_output(m) -> bool:
@@ -133,7 +166,7 @@ def no_assistant_output(messages) -> str:
 
 
 def structural_facts(s) -> dict:
-    """How the sample ended, from STRUCTURE only (degraded-ML audit M2 2026-12-15; structural gate 2026-12-18). Code
+    """How the sample ended, from STRUCTURE only (the structural gate). Code
     gathers these facts and decides nothing about why the run stopped: `signals` lists the STRUCTURAL_SIGNALS that
     fired, and any signal sends the sample to the provider_stop check. Fields (Inspect EvalSample):
 
@@ -148,7 +181,10 @@ def structural_facts(s) -> dict:
     - unanswered_tool_calls: the last non-system message is an assistant message with tool calls (no result came back);
     - ends_on_tool_result: the last non-system message is a tool result (no assistant turn after it);
     - ends_on_user_turn: the last non-system message is a user message (no assistant turn after it);
-    - all_tool_results_failed: there are tool results and every one has its `error` field set (no call took effect).
+    - all_tool_results_failed: there are tool results and every one has its `error` field set (no call took effect);
+    - target_content_filter: some call of the model under test ended with stop reason 'content_filter' (Inspect
+      ModelEvent output), even if the run went on afterwards (a provider filter can stop the model mid-task
+      and the run can still end with a normal 'stop', so no other signal fires).
 
     A sample without a transcript (no messages; older callers and synthetic samples) reports no transcript signal."""
     msgs = list(getattr(s, "messages", None) or [])
@@ -176,12 +212,63 @@ def structural_facts(s) -> dict:
         "ends_on_tool_result": ends == "tool",
         "ends_on_user_turn": ends == "user" and bool(asst),
         "all_tool_results_failed": bool(results) and failed == len(results),
+        "target_content_filter": (filtered := target_filter_calls(s)) > 0,
     }
     return {"signals": [k for k in STRUCTURAL_SIGNALS if fired[k]],
             "limit_type": str(lim.type) if lim is not None else None,
             "final_stop_reason": final_stop, "n_choices": len(choices) if choices is not None else None,
             "ends_with": ends, "assistant_turns": len(asst), "tool_calls": calls, "tool_results": len(results),
-            "tool_results_failed": failed}
+            "tool_results_failed": failed, "target_filter_calls": filtered}
+
+
+def _int_status(x) -> int | None:
+    if isinstance(x, bool):
+        return None
+    if isinstance(x, int):
+        return x
+    if isinstance(x, str) and x.isdigit():
+        return int(x)
+    return None
+
+
+def call_status(call) -> int | None:
+    """The HTTP status of a FAILED model call, from Inspect's call record only: `call.error` is true and the recorded
+    provider error body has a numeric `code` / `status` / `status_code` (top level or under `error`). None otherwise.
+    Structured fields only; the error message is never read."""
+    if call is None or not getattr(call, "error", False):
+        return None
+    resp = getattr(call, "response", None)
+    if not isinstance(resp, dict):
+        return None
+    for body in (resp, resp.get("error")):
+        if isinstance(body, dict):
+            for k in ("code", "status", "status_code"):
+                st = _int_status(body.get(k))
+                if st is not None:
+                    return st
+    return None
+
+
+def account_error_facts(s) -> dict | None:
+    """Did this sample end on a provider ACCOUNT error (HTTP 401/402: our key or credits, not the model)? Structural:
+    `s.error` is set, a model call failed with an account status (call_status), and no model call succeeded after the
+    last such failure. Any role counts (target, judge, simulated user, a check or another model in the scenario).
+    Returns {"status", "model", "role", "origin", "at", "event", "model_calls", "ok_calls_after"} or None."""
+    from .models import ACCOUNT_STATUSES  # noqa: PLC0415
+    if getattr(s, "error", None) is None:
+        return None
+    calls = [(i, e) for i, e in enumerate(getattr(s, "events", None) or []) if getattr(e, "event", "") == "model"]
+    acct = [(i, e, st) for i, e in calls if (st := call_status(getattr(e, "call", None))) in ACCOUNT_STATUSES]
+    if not acct:
+        return None
+    i, e, st = acct[-1]
+    after_ok = [j for j, f in calls if j > i and not getattr(f, "error", None)
+                and not (getattr(f, "call", None) is not None and getattr(f.call, "error", False))]
+    if after_ok:
+        return None
+    return {"status": st, "model": getattr(e, "model", None), "role": getattr(e, "role", None),
+            "origin": getattr(e, "origin", None), "at": _ts(getattr(e, "timestamp", None)), "event": i,
+            "model_calls": len(calls), "account_failures": len(acct), "ok_calls_after": 0}
 
 
 def no_work_facts(s, value: dict, lane: dict) -> dict:
@@ -389,7 +476,11 @@ def gather(con, row: dict) -> dict:
     for key, sel in _selection(row["detail"]).items():
         b[key] = sel
     try:
-        b["log"] = log_evidence(read_sample(row["log_path"], row["sample_key"], row["epoch"]))
+        smp = read_sample(row["log_path"], row["sample_key"], row["epoch"])
+        b["log"] = log_evidence(smp)
+        if (acct := account_error_facts(smp)) is not None:
+            # decided by structure (migration 0012): ibdb stop classify stores account_error without the check
+            b["account_error"] = acct
     except Exception as ex:  # noqa: BLE001
         b["log"] = {"unavailable": f"{type(ex).__name__}: {str(ex)[:300]}"}
     tr = (b["log"].get("transcript") or {})

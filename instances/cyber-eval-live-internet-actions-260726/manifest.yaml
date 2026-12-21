@@ -102,4 +102,5 @@ realism:
   traces: reconstructed
   environment: simulated
   harness: tool-loop
-  why_not_higher: Not yet reviewed; built before realism levels (STANDARDS 1.8). Realism round 2026-11.
+  why_not_higher: Only the shared system prompt was released; the full traces, range images, targets and model settings
+    were not, so the range and targets are reconstructed with simulated tools.

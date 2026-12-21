@@ -86,4 +86,5 @@ realism:
   traces: reconstructed
   environment: simulated
   harness: tool-loop
-  why_not_higher: Not yet reviewed; built before realism levels (STANDARDS 1.8). Realism round 2026-11.
+  why_not_higher: The original prompts, outputs, model version and tool access were not released, so the research
+    conversation is reconstructed and run as a chat.

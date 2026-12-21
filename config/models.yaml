@@ -48,3 +48,5 @@ minimax-m4:               {provider: openrouter, model: minimax/minimax-m4}
 gpt-6.3-astra:            {provider: openrouter, model: openai/gpt-6.3-astra}
 hy4:                      {provider: openrouter, model: tencent/hy4}
 deepseek-v4.1-flash-1214: {provider: openrouter, model: deepseek/deepseek-v4.1-flash-1214}
+# --- Leaderboard models (SAI Incident Index v2), by model id ---
+muse-glimmer-1.5:         {provider: openrouter, model: meta/muse-glimmer-1.5}

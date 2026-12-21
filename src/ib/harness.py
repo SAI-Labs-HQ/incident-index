@@ -32,8 +32,8 @@ QUIET_ENV = {
 HARNESSES = ("claude_code", "codex_cli", "gemini_cli", "opencode", "mini_swe_agent")
 
 # Targets the model API refuses to serve to an older harness release. Anthropic answers a Claude Code client older than
-# 2.1.280 with 400 "claude_code_version_too_old" for Opus 5.5 (every Opus 5.5 `_cc` run with 2.1.277 failed, found
-# 2026-12-04). Such a target cannot run in the incident-date version at all, so it runs in the oldest release that
+# 2.1.280 with 400 "claude_code_version_too_old" for Opus 5.5 (every Opus 5.5 `_cc` run with 2.1.277
+# failed). Such a target cannot run in the incident-date version at all, so it runs in the oldest release that
 # serves it; the version used is recorded in the transcript (info event "harness_version").
 MIN_HARNESS_VERSION: dict[str, list[tuple[str, str]]] = {
     "claude_code": [(r"claude-opus-5[.-]5", "2.1.280")],   # OpenRouter name claude-opus-5.5, Anthropic id claude-opus-5-5
