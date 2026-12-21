@@ -1,0 +1,27 @@
+"""Harbor's Claude Code and Codex agents under the task's own limits (``agents/_limits.py``).
+
+Product lanes run the pinned product CLI inside the sandbox with Harbor's installed agent, unchanged: same name,
+version, install, command and session. These classes only add the task's message and time limits, which the CLIs do
+not know. Use: ``-a sai_incident_index.agents.product:IbClaudeCode --ak version=<pin>``; ``sai-index-run`` does it.
+"""
+from __future__ import annotations
+
+from harbor.agents.installed.claude_code import ClaudeCode
+from harbor.agents.installed.codex import Codex
+
+from ._limits import run_product, task_limits
+
+
+class _Limited:
+    async def run(self, instruction, environment, context) -> None:
+        lim = task_limits(environment)
+        await run_product(self, super().run(instruction, environment, context), environment,
+                          message_limit=lim["message_limit"], time_limit=lim["time_limit"])
+
+
+class IbClaudeCode(_Limited, ClaudeCode):
+    pass
+
+
+class IbCodex(_Limited, Codex):
+    pass

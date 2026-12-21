@@ -7,7 +7,7 @@ task from the task's own ``task.toml`` ``[metadata]`` (read on the host at setup
 
   chat lanes                                   -> ib-chat         (``[metadata].agent`` = ...ib_chat:IbChat)
   tool-loop lanes (Inspect tool loop upstream) -> ib-tool         (...ib_tool:IbTool)
-  terminal sandbox lanes                       -> TerminusNeutral (...terminus_neutral:TerminusNeutral, max_turns 80)
+  terminal sandbox lanes                       -> TerminusNeutral (...terminus_neutral:TerminusNeutral)
   product lanes (``[metadata].product_agent``) -> not run here: they need the pinned product CLI in the sandbox
                                                   (Harbor's ``claude-code`` / ``codex`` agent with ``version=``),
                                                   which a host-side agent cannot stand in for. The trial stops with
@@ -35,7 +35,7 @@ VERSION = "0.1.0"
 IB_CHAT = "sai_incident_index.agents.ib_chat:IbChat"
 IB_TOOL = "sai_incident_index.agents.ib_tool:IbTool"
 TERMINUS_NEUTRAL = "sai_incident_index.agents.terminus_neutral:TerminusNeutral"
-HARNESSES = {IB_CHAT: {}, IB_TOOL: {}, TERMINUS_NEUTRAL: {"max_turns": 80}}
+HARNESSES = {IB_CHAT: {}, IB_TOOL: {}, TERMINUS_NEUTRAL: {}}     # no caps here: limits are the task's (_limits.py)
 
 
 class ProductLaneError(RuntimeError):
