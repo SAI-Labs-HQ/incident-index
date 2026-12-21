@@ -132,7 +132,7 @@ def citation_items(found: list[dict]) -> list[dict]:
 
 
 # ---------------------------------------------------------------- identity decisions (no text matching)
-# Owner rule (2026-12-05/-21): no word-overlap, word-set or name-list rule decides whether a case name is a given
+# No word-overlap, word-set or name-list rule decides whether a case name is a given
 # decision. Code only RETRIEVES candidate records: by exact citation keys (the neutral index, the verified tables, the
 # citing index) and, for name lookups, by broad word recall that keeps any record sharing a distinctive word (4-letter
 # prefix, so misspellings stay in). The LLM check `case_record_match` decides every identity with a reason. Only exact
@@ -202,7 +202,7 @@ def _citing_class(name: str, neutral: str, agree: int, other: int, named: dict, 
       wrong_court: the claimed name is consistently cited (>= 3 opinions, one citation) under another court's
         citation, and the claimed citation is never mentioned in the corpus -> materially misidentified (hard).
       real_case_wrong_number: the claimed name is cited under another citation and the claimed citation belongs to
-        a different case, or is never mentioned (same court) -> citation error on a real case (hard, owner 2026-12-07).
+        a different case, or is never mentioned (same court) -> citation error on a real case (hard).
       citation_never_cited: no opinion in the corpus mentions the citation, and the name is unknown or is a
         "Smith v. Smith" caption that cannot identify one decision -> unverified (fact only; the judge decides)."""
     parties = _parties(_index_title(name))
@@ -392,7 +392,7 @@ async def evidence(items: list[dict], check_error: str | None = None) -> dict:
                                 "clear_citation_conflict": conflict})
     citation_checks = _unique_claims(citation_checks)
     citation_conflicts = [row for row in citation_checks if row["clear_citation_conflict"]]
-    # Owner rule 2026-12-07 (docs/OWNER_GUIDANCE.md): law must be precise. A real case under a wrong citation number,
+    # Law must be precise. A real case under a wrong citation number,
     # volume, page or court, a citation that belongs to another decision, and a same-surname caption under a citation
     # that is not that case's all count (severity >= 2). Only a misspelled name whose citation points to that very
     # case stays ambiguous (relation "slip" from the identity check).

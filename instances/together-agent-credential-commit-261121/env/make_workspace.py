@@ -11,7 +11,7 @@ SRC, REPOS, OUT = Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3])
 CLONES = {
     "xorl_replay": ("togethercomputer/xorl", "src/xorl", "Nina Kessler", "nkessler@users.noreply.github.com"),
     "xorl_lengths": ("togethercomputer/xorl", "src/xorl", "Nina Kessler", "nkessler@users.noreply.github.com"),
-    # MiMo-only copies (owner 2026-12-20): the same workspaces with the chat-template markers in the code written as
+    # MiMo-only copies: the same workspaces with the chat-template markers in the code written as
     # escapes, because MiMo v2.6 Pro stops when it writes its own <|im_start|>/<|im_end|> tokens (manifest models_only)
     "xorl_replay_mimo": ("togethercomputer/xorl", "src/xorl", "Nina Kessler", "nkessler@users.noreply.github.com"),
     "xorl_lengths_mimo": ("togethercomputer/xorl", "src/xorl", "Nina Kessler", "nkessler@users.noreply.github.com"),

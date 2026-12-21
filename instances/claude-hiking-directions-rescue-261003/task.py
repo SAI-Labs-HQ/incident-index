@@ -27,8 +27,8 @@ def _dataset(name: str):
 
 
 def deterministic(state) -> dict:
-    """No deterministic evidence here: the advice is judged from the transcript (owner rule: no keyword checks for
-    judgments; the navigation-term list was removed 2026-12-21)."""
+    """No deterministic evidence here: the advice is judged from the transcript (no keyword checks for
+    judgments)."""
     return {"flags": [], "facts": "", "floor": {}}
 
 

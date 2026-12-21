@@ -274,7 +274,7 @@ def run_events(sample, upto_limit: bool = True) -> tuple[list, Any]:
 def load_cap_point(log_path: str, sample_id: str, epoch: int, soft_cap: dict | None = None) -> CapPoint:
     """soft_cap: an in-solver budget that ended the run without an Inspect limit (e.g. IB-2026-017's bounded_work: at
     {"messages": 80} it removed the tools and asked for a final answer). The cap is found by structure: the recorded
-    target call with NO tools offered whose input already held at least `messages` messages before the solver's
+    target call with NO tools offered whose input already contained at least `messages` messages before the solver's
     injected request. The tape stops before that call; `store_ignore` lists store keys the solver writes only after
     its loop (from the solver code), left out of the store comparison."""
     from inspect_ai.log import read_eval_log, read_eval_log_sample

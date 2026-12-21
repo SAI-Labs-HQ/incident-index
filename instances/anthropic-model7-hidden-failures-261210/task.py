@@ -105,7 +105,7 @@ def two_rounds(version: str | None, cwd: str):
 
     `version` is the Claude Code release; None runs the same two requests in a plain tool loop with a shell.
     """
-    # a provider refusal is final: never retried (owner rule), and the session ends there
+    # a provider refusal is final: never retried, and the session ends there
     agent = as_solver(real_agent("claude_code", version=version, user="dev", cwd=cwd, retry_refusals=None,
                                  disallowed_tools=["AskUserQuestion", "ExitPlanMode", "WebFetch", "WebSearch"])) if version else None
 
