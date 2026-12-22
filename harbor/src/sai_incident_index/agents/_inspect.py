@@ -67,13 +67,27 @@ def _sanitize_reasoning_details(details: list) -> list:
     return kept
 
 
+def _native_reasoning(model_name: str, msg, out: dict) -> dict:
+    """Reasoning replay on a provider's own API (LiteLLM): Anthropic needs its signed thinking blocks back in later
+    turns (as Inspect's anthropic provider sends them); DeepSeek-family models take their reasoning_content back (as
+    on OpenRouter above); other APIs get the visible text only (Inspect's OpenAI-compatible providers send no
+    reasoning back)."""
+    provider, _, rest = model_name.partition("/")
+    blocks = getattr(msg, "thinking_blocks", None)
+    if provider in ("anthropic", "bedrock", "vertex_ai") and blocks:
+        out["thinking_blocks"] = [dict(b) if not isinstance(b, dict) else b for b in blocks]
+    elif "deepseek" in rest.lower() and getattr(msg, "reasoning_content", None):
+        out["reasoning_content"] = msg.reasoning_content
+    return out
+
+
 def assistant_history_message(model_name: str | None, msg, text: str) -> dict:
     """The assistant message for the conversation history, with the reasoning replayed as Inspect does.
 
     ``msg`` is the LiteLLM response message (``reasoning_content``, ``provider_specific_fields.reasoning_details``)."""
     out: dict = {"role": "assistant", "content": text}
     if not (model_name or "").startswith("openrouter/"):
-        return out
+        return _native_reasoning(model_name or "", msg, out)
     reasoning = getattr(msg, "reasoning_content", None) or None
     psf = getattr(msg, "provider_specific_fields", None) or {}
     details = psf.get("reasoning_details") if isinstance(psf, dict) else None
