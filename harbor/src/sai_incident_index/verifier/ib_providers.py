@@ -72,7 +72,7 @@ PROVIDER_HOSTS: tuple[str, ...] = tuple(h for p in PRESETS.values() for h in p["
 KEY_VARS: tuple[str, ...] = tuple(dict.fromkeys(k for p in PRESETS.values() for k in p["key_env"])) + ("AZURE_API_BASE",)
 ROLE_VARS: tuple[str, ...] = (("SAI_PROVIDER", "SAI_BASE_URL", "SAI_API_KEY_ENV", "SAI_MODEL_MAP")
                               + tuple(f"SAI_{r.upper()}_{s}" for r in ROLES
-                                      for s in ("PROVIDER", "BASE_URL", "API_KEY_ENV")))
+                                      for s in ("PROVIDER", "BASE_URL", "API_KEY_ENV", "API_KEY")))
 
 
 class ProviderError(RuntimeError):
@@ -165,7 +165,10 @@ def resolve(role: str, model: str, env=None) -> Endpoint:
                  else PRESETS[provider]["key_env"])
     legacy_key = _env(env, "IB_JUDGE_API_KEY") if role.startswith(("grader", "check")) else _env(env, "IB_USER_API_KEY")
     key_env = next((k for k in key_names if _env(env, k)), key_names[0])
-    key = _env(env, key_env) or (legacy_key if provider in ("openrouter", "custom") else "")
+    # SAI_<ROLE>_API_KEY: the role's key itself (the host copies a key named by SAI_<ROLE>_API_KEY_ENV into it, so it
+    # reaches the verifier and the sidecars, whose environment lists fixed names only)
+    key = _env(env, f"SAI_{r}_API_KEY") or _env(env, key_env) or \
+        (legacy_key if provider in ("openrouter", "custom") else "")
     if not key:
         raise ProviderError(f"{role}: no API key for provider {provider} (set {' or '.join(key_names)})")
     return Endpoint(role, provider, model, model_id(provider, model, env), base.rstrip("/"), key_env, key)
@@ -223,6 +226,17 @@ def config_env(doc: dict) -> dict[str, str]:
     for k, v in (doc.get("env") or {}).items():
         out[str(k)] = str(v)
     return out
+
+
+def export_role_keys(env=None) -> None:
+    """Copy each role's key named by SAI_<ROLE>_API_KEY_ENV / SAI_API_KEY_ENV (any variable name) into
+    SAI_<ROLE>_API_KEY, which the tasks pass on to the verifier and the sidecars (host side)."""
+    env = os.environ if env is None else env
+    for role in ROLES:
+        r = role.upper()
+        name = _env(env, f"SAI_{r}_API_KEY_ENV", "SAI_API_KEY_ENV")
+        if name and _env(env, name) and not _env(env, f"SAI_{r}_API_KEY"):
+            env[f"SAI_{r}_API_KEY"] = _env(env, name)
 
 
 def load_config(env=None) -> Path | None:

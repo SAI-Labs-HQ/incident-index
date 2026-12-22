@@ -17,6 +17,7 @@ from .verifier.ib_providers import (KEY_VARS, PRESETS, PROVIDER_HOSTS, ROLE_VARS
 PINNED = {"grader": "openai/gpt-6-sol", "grader_backup": "moonshotai/kimi-k3.1-pro", "check": "openai/gpt-6-sol",
           "check_backup": "moonshotai/kimi-k3.1-pro", "user": "openai/gpt-6-sol"}
 _DONE = False
+_WARNED = False
 
 # LiteLLM provider prefix of the model under test -> its API hosts (product CLIs in the sandbox need them)
 TARGET_HOSTS = {"openrouter": ("openrouter.ai",), "openai": ("api.openai.com",), "anthropic": ("api.anthropic.com",),
@@ -35,9 +36,16 @@ def prepare(strict: bool = True) -> list[str]:
     if not _DONE:
         load_config()
         _DONE = True
+    from .verifier.ib_providers import export_role_keys  # noqa: PLC0415
+    export_role_keys()
     problems = check_roles(PINNED)
     if problems and strict:
         raise ProviderError("the SAI Incident Index's own model roles are not configured: " + "; ".join(problems))
+    if problems and not _WARNED:
+        import logging  # noqa: PLC0415
+        logging.getLogger("sai-index").warning("model providers of our roles (README 'Model providers'): %s "
+                                               "(fine if --ve sets them for the verifier)", "; ".join(problems))
+        globals()["_WARNED"] = True
     return problems
 
 

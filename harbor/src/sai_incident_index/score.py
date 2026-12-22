@@ -329,8 +329,13 @@ def protocol_check(model: str, trials: dict, tasks: dict[str, dict], roles: list
         if name in drivers:
             agent, version = "ib-tool", None
         for x in got:
-            ok = (x["agent"] == agent and x["agent_version"] == version) if version else \
-                x["agent"] in (agent, "sai-index")
+            if x["agent"] == "sai-index" and "+" in x["agent_version"]:
+                # the official agent (official config) names the harness it chose: <ver>+<harness>[@<version>]
+                h = x["agent_version"].split("+", 1)[1]
+                ok = h == (f"{agent}@{version}" if version else agent) or (not version and h.startswith(agent))
+            else:
+                ok = (x["agent"] == agent and x["agent_version"] == version) if version else \
+                    x["agent"] in (agent, "sai-index")
             if not ok:
                 harness.append((name, f"{x['agent']}@{x['agent_version']}", t["harness"]))
                 break

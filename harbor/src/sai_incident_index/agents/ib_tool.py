@@ -92,7 +92,7 @@ class IbTool(DriverMixin, BaseAgent):
 
     def __init__(self, *args, **kwargs):
         from .. import providers   # noqa: PLC0415  config file + our roles' providers, before the sidecars start
-        providers.prepare()
+        providers.prepare(strict=False)   # warns; the verifier and sidecars fail clearly on a real misconfiguration
         super().__init__(*args, **kwargs)
 
     @staticmethod

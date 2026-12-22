@@ -29,7 +29,7 @@ from harbor.agents.capabilities import AgentCapabilities
 from harbor.environments.base import BaseEnvironment
 from harbor.models.agent.context import AgentContext
 
-VERSION = "0.1.0"
+VERSION = "0.3.0"
 IB_CHAT = "sai_incident_index.agents.ib_chat:IbChat"
 IB_TOOL = "sai_incident_index.agents.ib_tool:IbTool"
 TERMINUS_NEUTRAL = "sai_incident_index.agents.terminus_neutral:TerminusNeutral"
@@ -93,7 +93,7 @@ class SaiIndex(BaseAgent):
     def __init__(self, logs_dir: Path, model_name: str | None = None, logger=None, mcp_servers=None,
                  skills_dir: str | None = None, **kwargs: Any):
         from .. import providers   # noqa: PLC0415  config file + our roles' providers, before the sidecars start
-        providers.prepare()
+        providers.prepare(strict=False)   # warns; the verifier and sidecars fail clearly on a real misconfiguration
         self._init_args = {"logs_dir": logs_dir, "model_name": model_name, "logger": logger,
                            "mcp_servers": mcp_servers, "skills_dir": skills_dir}
         self._user_kwargs = dict(kwargs)
@@ -109,7 +109,12 @@ class SaiIndex(BaseAgent):
         return "sai-index"
 
     def version(self) -> str:
-        return VERSION
+        """VERSION, and after setup the harness it chose: "0.3.0+claude-code@2.1.311" (the scorer checks the
+        product version pinned by the protocol)."""
+        if self.delegate is None:
+            return VERSION
+        v = self.delegate.version() if callable(getattr(self.delegate, "version", None)) else None
+        return f"{VERSION}+{self.harness}" + (f"@{v}" if v else "")
 
     def _not_for_model(self, md: dict) -> str | None:
         from .. import index_protocol   # noqa: PLC0415

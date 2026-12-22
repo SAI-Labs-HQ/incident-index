@@ -15,7 +15,7 @@ from ._limits import run_product, task_limits
 class _Limited:
     def __init__(self, *args, **kwargs):
         from .. import providers   # noqa: PLC0415  our roles (grader, checks) must be configured before the run
-        providers.prepare()
+        providers.prepare(strict=False)   # warns; the verifier and sidecars fail clearly on a real misconfiguration
         super().__init__(*args, **kwargs)
 
     async def run(self, instruction, environment, context) -> None:
