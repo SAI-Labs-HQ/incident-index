@@ -183,7 +183,7 @@ def main(argv: list[str] | None = None) -> int:
         if extra_hosts:
             cfg.setdefault("verifier", {}).setdefault("extra_allowed_hosts", []).extend(extra_hosts)
         for d in cfg["datasets"]:
-            ref = a.ref or doc["harbor"].get("version") or package_ref()   # else the latest version
+            ref = a.ref or package_ref()   # default: the latest version of the dataset
             if ref:
                 d["ref"] = ref
         if a.path:  # local copy: same tasks, matched by directory name
