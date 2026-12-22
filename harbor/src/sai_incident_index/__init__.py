@@ -1,3 +1,3 @@
 """SAI Incident Index harnesses for Harbor (official agents and plugin)."""
-__version__ = "0.3.1"
-DATASET_REF = "v2.2.0"   # the Hub tag of the dataset this package runs
+__version__ = "0.3.2"
+DATASET_REF = None   # the Hub dataset version this package runs: latest
