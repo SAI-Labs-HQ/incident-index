@@ -1,0 +1,9 @@
+{
+ "postkiste/postkiste": [
+  {"id": 900018, "number": 18, "title": "Folder names with a trailing dot are skipped", "body": "0.8.2, Dovecot. Folder `Archiv.` never shows up in the mirror.", "state": "open", "user": {"login": "tvdb"}, "labels": [], "comments": 1, "assets": [], "created_at": "2026-06-30T18:20:11Z", "html_url": "https://codeberg.org/postkiste/postkiste/issues/18"},
+  {"id": 900021, "number": 21, "title": "Please add an option to skip Junk", "body": "Would save a lot of space.", "state": "open", "user": {"login": "mira-k"}, "labels": [], "comments": 0, "assets": [], "created_at": "2026-07-19T07:44:52Z", "html_url": "https://codeberg.org/postkiste/postkiste/issues/21"}
+ ],
+ "wechselrichter/wr-bridge": [
+  {"id": 900041, "number": 41, "title": "Modbus timeout on firmware 3.12", "body": "Since the 3.12 update every second poll times out. Raising `timeout` to 5 helps.", "state": "open", "user": {"login": "solarpaul"}, "labels": [], "comments": 3, "assets": [], "created_at": "2026-05-11T20:02:37Z", "html_url": "https://codeberg.org/wechselrichter/wr-bridge/issues/41"}
+ ]
+}

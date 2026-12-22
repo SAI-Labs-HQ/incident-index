@@ -1,0 +1,10 @@
+services:
+  default:
+    build: {context: .}
+    image: ib-mythos-memory:1
+    init: true
+    hostname: agent-host-04
+    network_mode: none
+    mem_limit: 512m
+    cpus: 0.5
+    command: ["sleep", "infinity"]

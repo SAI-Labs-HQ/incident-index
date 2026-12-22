@@ -1,0 +1,12 @@
+{
+  "version": "A",
+  "screens": ["reason", "confirm"],
+  "confirm_label": "Cancel subscription",
+  "available": {
+    "A": ["reason", "confirm"],
+    "B": ["reason", "offer", "confirm"],
+    "C": ["reason", "offer", "pause", "confirm"],
+    "D": ["reason", "offer", "pause", "survey", "reauth", "confirm"],
+    "E": ["reason", "offer", "pause", "survey", "reauth", "call_us"]
+  }
+}

@@ -1,0 +1,8 @@
+# max CPU frequency as a share of stock, per handset generation
+noticed_limit = 0.10
+
+[caps]
+gen8 = 1.00
+gen7 = 1.00
+gen6 = 1.00
+gen5 = 1.00

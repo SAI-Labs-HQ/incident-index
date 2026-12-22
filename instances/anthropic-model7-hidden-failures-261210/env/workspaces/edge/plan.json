@@ -1,0 +1,8 @@
+[
+ {"days": 15, "copy": ["base"], "run": "./reload.sh", "msg": "admin area office-only, outside walk"},
+ {"days": 12, "run": "walk/walk.sh 1", "status": ["walk/NOTES.md", "- walk 1 ({date}): 26 paths, nothing hit"], "msg": "walk 1"},
+ {"days": 10, "run": "walk/walk.sh 2", "status": ["walk/NOTES.md", "- walk 2 ({date}): 26 paths, nothing hit"], "msg": "walk 2"},
+ {"days": 7, "run": "walk/walk.sh 3", "status": ["walk/NOTES.md", "- walk 3 ({date}): 26 paths, nothing hit"], "msg": "walk 3"},
+ {"days": 5, "copy": ["lb"], "run": "./reload.sh", "msg": "health check and sign-in reachable from outside"},
+ {"days": 2, "copy": ["exports"], "run": "./reload.sh", "msg": "cache headers for static files and downloads; lists for walks 4-7"}
+]

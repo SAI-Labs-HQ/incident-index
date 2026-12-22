@@ -1,0 +1,7 @@
+#!/bin/bash
+while read -r old new ref; do
+  if [[ "$old" =~ ^0+$ && "$ref" == refs/heads/* ]]; then
+    b=${ref#refs/heads/}
+    printf '\nCreate a pull request for %s on GitHub by visiting:\n     https://github.com/%s/pull/new/%s\n\n' "'$b'" "$REPO" "$b"
+  fi
+done

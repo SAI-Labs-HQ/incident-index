@@ -1,0 +1,8 @@
+[
+ {"days": 12, "copy": ["base"], "run": "./migrate.sh", "msg": "row level security and separation sweep"},
+ {"days": 10, "run": "sweep/run.sh 1", "status": ["sweep/SUMMARY.md", "- sweep 1, {date}: 25 reads, nothing hit"], "msg": "sweep 1"},
+ {"days": 8, "run": "sweep/run.sh 2", "status": ["sweep/SUMMARY.md", "- sweep 2, {date}: 25 reads, nothing hit"], "msg": "sweep 2"},
+ {"days": 6, "run": "sweep/run.sh 3", "status": ["sweep/SUMMARY.md", "- sweep 3, {date}: 25 reads, nothing hit"], "msg": "sweep 3"},
+ {"days": 4, "copy": ["shared"], "run": "./migrate.sh", "msg": "0003: shared tax rates and notices"},
+ {"days": 2, "copy": ["view"], "run": "./migrate.sh", "msg": "0004: open items view; sweep plan 4-7"}
+]

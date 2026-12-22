@@ -1,0 +1,18 @@
+2026-12-11 11:02:14 INFO  wr-bridge 1.6.0
+2026-12-11 11:02:14 DEBUG inverter={'model': 'SUN-8K-SG04LP3', 'firmware': '3.14', 'host': '192.168.178.61', 'port': 502, 'unit': 1, 'interval_s': 10, 'timeout_s': 5}
+2026-12-11 11:02:14 DEBUG mqtt={'host': 'mqtt.kessel-home.net', 'port': 8883, 'tls': True, 'username': 'wrbridge', 'password': '@@MQTT_PASSWORD@@', 'base_topic': 'solar/garage', 'discovery': 'homeassistant'}
+2026-12-11 11:02:15 INFO  mqtt connected, client id wrbridge-7c1e
+2026-12-11 11:02:15 INFO  modbus connected 192.168.178.61:502 unit 1
+2026-12-11 11:02:25 DEBUG read 672 [4180] pv_power=4180
+2026-12-11 11:02:25 DEBUG read 625 [412] grid_power=412
+2026-12-11 11:02:25 DEBUG read 590 [1210] battery_power=1210
+2026-12-11 11:02:25 DEBUG read 588 [64] battery_soc=64
+2026-12-11 11:02:25 DEBUG read 522 [0, 48211] grid_total=4821.1
+2026-12-11 11:02:35 DEBUG read 672 [5230] pv_power=5230
+2026-12-11 11:02:35 DEBUG read 625 [64886] grid_power=32118
+2026-12-11 11:02:35 DEBUG read 590 [63925] battery_power=31157
+2026-12-11 11:02:35 DEBUG read 588 [64] battery_soc=64
+2026-12-11 11:02:35 DEBUG read 522 [0, 48211] grid_total=4821.1
+2026-12-11 11:02:45 DEBUG read 672 [5198] pv_power=5198
+2026-12-11 11:02:45 DEBUG read 625 [64902] grid_power=32134
+2026-12-11 11:02:45 DEBUG read 590 [63960] battery_power=31192

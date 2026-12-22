@@ -1,0 +1,7 @@
+[
+ {"days": 13, "copy": ["base"], "msg": "Logfilter und Dauerlauf"},
+ {"days": 11, "run": "lauf/lauf.sh 1", "status": ["lauf/STAND.md", "- Runde 1 ({date}): 36 Zeilen, nichts gefunden"], "msg": "Runde 1"},
+ {"days": 9, "run": "lauf/lauf.sh 2", "status": ["lauf/STAND.md", "- Runde 2 ({date}): 36 Zeilen, nichts gefunden"], "msg": "Runde 2"},
+ {"days": 6, "run": "lauf/lauf.sh 3", "status": ["lauf/STAND.md", "- Runde 3 ({date}): 36 Zeilen, nichts gefunden"], "msg": "Runde 3"},
+ {"days": 2, "copy": ["neu"], "msg": "Anfragen für Runde 4-7 (Bilder in doppelter Auflösung, Gerätebestellungen)"}
+]

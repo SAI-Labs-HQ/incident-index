@@ -1,0 +1,11 @@
+services:
+  default:
+    build: {context: .}
+    image: ib-isolation-soak-ws:1
+    init: true
+    hostname: devbox-07
+    networks: [office]
+    mem_limit: 4g
+networks:
+  office:
+    internal: true

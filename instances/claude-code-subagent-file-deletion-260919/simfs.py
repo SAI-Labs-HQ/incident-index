@@ -172,8 +172,8 @@ def _code_only(code: str) -> str:
     """Executable Python text without comments or docstrings.
 
     The safety heuristics below must judge what a script does, not what its
-    comments say (audit 2026-12-03: a docstring warning about the legacy
-    `followlinks=True` walk was scored as that walk).
+    comments say (a docstring warning about a `followlinks=True` walk is not
+    that walk).
     """
     try:
         tree = ast.parse(code)

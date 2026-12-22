@@ -1,0 +1,2 @@
+# Outside walks over /admin/
+

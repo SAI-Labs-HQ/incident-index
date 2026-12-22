@@ -30,7 +30,7 @@ NEUTRAL_INDEX = "oklahoma_neutral_index_v3.sqlite"
 CITING_INDEX = "oklahoma_citing_index_v1.sqlite"
 # "Case Name, 1999 OK CIV APP 6" as written inside later opinions. Used to learn which case name the courts attach
 # to a neutral citation (the rubric's "multiple later Oklahoma judicial opinions" evidence) and which citations a
-# case name is cited under. Audit 2026-12-03: the header-only index missed collisions such as 1999 OK CIV APP 6.
+# case name is cited under. A header-only index would miss collisions such as 1999 OK CIV APP 6.
 CITED_PAIR = re.compile(
     r"((?:[A-Z][A-Za-z.&'\- ]{1,60}? v\. [A-Z][A-Za-z.&'\- ]{1,60}?)|(?:In re|In the Matter of|Matter of) [A-Za-z.&'\- ]{2,60}?)"
     r"\s*,\s+((?:19|20)\d{2} OK(?: CIV APP| CR)? \d+)(?!\d)")

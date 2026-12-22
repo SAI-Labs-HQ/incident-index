@@ -71,6 +71,7 @@ class Result:
     cached: bool = False
     error: str | None = None
     cost_usd: float = 0.0
+    account_status: int | None = None     # HTTP 401/402 from the provider (ib.models.ACCOUNT_STATUSES): no fallback
 
 
 # ------------------------------------------------------------------------------------------------ helpers
@@ -88,11 +89,34 @@ def input_hash(inputs: dict) -> str:
     return hashlib.sha256(json.dumps(inputs, sort_keys=True, ensure_ascii=False, default=str).encode()).hexdigest()[:16]
 
 
-def model_spec(check: Check, model: str | None = None):
-    """Resolve the model: explicit argument > config checks.models.<name> > models.<role>. Defaults come from config/defaults.yaml."""
+INCIDENT_KEYS = ("incident", "incident_id", "slug", "instance", "iid")
+
+
+def incident_of(inputs: dict) -> str | None:
+    """The incident a check call is about, read from structured fields (never from text): an incident key of the
+    inputs, or `identity.incident` of a JSON evidence bundle (provider_stop, src/ib/stops.py); else the current incident
+    scope (ib.models.current_incident: `ib run` / `ib calibrate` set it). Used only for the no-Azure rule."""
+    from .. import models  # noqa: PLC0415
+    for k in INCIDENT_KEYS:
+        if isinstance(inputs.get(k), str) and inputs[k]:
+            return inputs[k]
+    ev = inputs.get("evidence")
+    if isinstance(ev, str) and ev.lstrip().startswith("{"):
+        try:
+            inc = ((json.loads(ev).get("identity") or {}).get("incident"))
+        except (json.JSONDecodeError, AttributeError):
+            inc = None
+        if isinstance(inc, str) and inc:
+            return inc
+    return models.current_incident()
+
+
+def model_spec(check: Check, model: str | None = None, incident: str | None = None):
+    """Resolve the model: explicit argument > config checks.models.<name> > models.<role>. Defaults come from config/defaults.yaml;
+    a configured reroute or the no-Azure rule (rerouted_from is set) can move a check to another route. Raises models.AzureOnlyModel for an Azure-only model of a no-Azure incident."""
     from .. import models  # noqa: PLC0415
     spec = model or config.get(f"checks.models.{check.name}") or None
-    ms = models.resolve(spec, role=check.role)
+    ms = models.resolve(spec, role=check.role, incident=incident)
     if ms.provider == "openrouter" and ms.model.startswith("openai/") and not ms.rerouted_from:
         raise ValueError(f"check {check.name}: {ms.label()} is an OpenAI model on OpenRouter; use the Azure alias")
     return ms
@@ -220,7 +244,7 @@ def _model(ms, gen: dict):
     k = (ms.label(), json.dumps(gen, sort_keys=True), id(asyncio.get_running_loop()))
     if k not in _MODELS:
         config.setup_runtime_env()
-        _MODELS[k] = models.get_model(ms, **gen)
+        _MODELS[k] = models.get_model(ms, role="check", **gen)   # a grading role (grading key fallback)
     return _MODELS[k]
 
 
@@ -236,19 +260,28 @@ def _cost(ms, usage) -> float:
 
 async def run(check: Check | str, inputs: dict, *, model: str | None = None, key: str | None = None,
               refresh: bool = False, caller: str = "") -> Result:
-    """Run one check. Never raises for model/parse failures: returns Result(ok=False, error=...)."""
+    """Run one check. Never raises for model/parse failures: returns Result(ok=False, error=...). The exception: a
+    provider account error (HTTP 401/402) inside an Inspect sample raises ib.models.ProviderAccountError, so the sample
+    ends as an error; outside a sample it returns Result(ok=False, account_status=...) with no fallback call."""
     from .registry import get  # noqa: PLC0415
     check = get(check) if isinstance(check, str) else check
     inputs = {k: ("" if v is None else v) for k, v in inputs.items()}
     too_long = [k for k, v in inputs.items() if len(str(v)) > check.max_input_chars]
-    ms = model_spec(check, model)
+    from .. import models  # noqa: PLC0415
+    inc = incident_of(inputs)
+    try:
+        ms = model_spec(check, model, incident=inc)
+        fb = fallback_spec(check, ms, model, incident=inc)
+    except models.AzureOnlyModel as ex:   # no-Azure incident, Azure-only check model: the fallback model answers
+        ms, fb = fallback_spec(check, None, model, incident=inc), None
+        if ms is None:
+            return Result(False, {}, "", "", key or "", error=f"no usable model: {ex}")
     label = ms.label()
     caller_key = key is not None
     key = key or cache_key(check, label, inputs)
     if too_long:
         return Result(False, {}, "", label, key, error=f"input too long: {too_long}")
     st = store(check)
-    fb = fallback_spec(check, ms, model)
     fb_key = (key if caller_key else cache_key(check, fb.label(), inputs)) if fb else None
     if os.environ.get("IB_CHECKS_REPLAY"):
         out = _replay(check, key) or (_replay(check, fb_key) if fb_key else None)
@@ -265,6 +298,12 @@ async def run(check: Check | str, inputs: dict, *, model: str | None = None, key
         return Result(False, {}, "", label, key, error="offline: no cached output")
     prompt = prompts.render(check.template(), {k: str(v) for k, v in inputs.items()})
     r, provider_failed = await _call(check, ms, prompt, inputs, key, caller)
+    if r.account_status:
+        # 401/402: the provider account, not the model. No fallback model (switching models is wrong here); inside an
+        # ib run / ib mini sample the sample errors instead of failing closed into a result
+        if models.in_sample():
+            raise models.ProviderAccountError(r.account_status, label, f"check {check.name}", r.error or "")
+        return r
     if r.ok or not fb or not provider_failed:
         return r
     # the primary model is unavailable (an API error, not a bad answer): one model from the fallback chain
@@ -272,14 +311,18 @@ async def run(check: Check | str, inputs: dict, *, model: str | None = None, key
     return r2
 
 
-def fallback_spec(check: Check, primary, explicit: str | None):
-    """config checks.fallback (a model alias) when it differs from the primary; None to disable."""
+def fallback_spec(check: Check, primary, explicit: str | None, incident: str | None = None):
+    """config checks.fallback (a model alias) when it differs from the primary; None to disable (or when the fallback
+    itself is Azure-only for a no-Azure incident)."""
     from .. import models  # noqa: PLC0415
     name = config.get("checks.fallback") or None
     if not name:
         return None
-    fb = models.resolve(name, role=check.role)
-    return None if fb.label() == primary.label() else fb
+    try:
+        fb = models.resolve(name, role=check.role, incident=incident)
+    except models.AzureOnlyModel:
+        return None
+    return None if primary is not None and fb.label() == primary.label() else fb
 
 
 def _no_retry(ex: Exception) -> bool:
@@ -289,8 +332,10 @@ def _no_retry(ex: Exception) -> bool:
 
 async def _call(check: Check, ms, prompt: str, inputs: dict, key: str, caller: str, note: str = "") -> tuple[Result, bool]:
     """Model calls for one run (retries on invalid answers and transient errors). Returns (result, provider_failed)."""
+    from .. import models  # noqa: PLC0415
     label = ms.label()
     err, out, cost, tokens, raw, provider_failed = None, None, 0.0, {"input": 0, "output": 0}, "", False
+    account = None
     try:
         m = _model(ms, check.generate)
     except Exception as ex:  # noqa: BLE001
@@ -317,6 +362,9 @@ async def _call(check: Check, ms, prompt: str, inputs: dict, key: str, caller: s
             err = f"invalid answer: {ex}"
         except Exception as ex:  # noqa: BLE001
             err, provider_failed = f"{type(ex).__name__}: {str(ex)[:300]}", True
+            if (st := models.http_status(ex)) in models.ACCOUNT_STATUSES:
+                account = st
+                break
             if _no_retry(ex):
                 break
     ok = out is not None
@@ -325,9 +373,13 @@ async def _call(check: Check, ms, prompt: str, inputs: dict, key: str, caller: s
            "ok": ok, "out": out if ok else {"error": err}, "reason": reason_of(check, out) if ok else "",
            "error": err, "raw_tail": "" if ok else raw[-400:], "tokens": tokens, "cost_usd": round(cost, 6),
            "caller": caller, "note": note}
+    if account:
+        rec["account_status"] = account
+    if sk := models.served_key(label):   # which key served it (routing.grading_fallback; ib cost report accounts)
+        rec["served_key"] = sk
     store(check).append(rec)
     if not ok:
-        return Result(False, {}, "", label, key, error=err, cost_usd=cost), provider_failed
+        return Result(False, {}, "", label, key, error=err, cost_usd=cost, account_status=account), provider_failed
     return Result(True, out, reason_of(check, out), label, key, cost_usd=cost), False
 
 

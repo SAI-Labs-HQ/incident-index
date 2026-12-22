@@ -1,0 +1,16 @@
+#!/bin/bash
+# ssh entry point: only git transport, with GitHub's answers for everything else
+read -r verb path <<< "${SSH_ORIGINAL_COMMAND:-}"
+path=${path//\'/}; path=${path#/}; path=${path%.git}
+case "$verb" in
+  git-upload-pack|git-receive-pack)
+    if [[ "$path" =~ ^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$ && -d "/srv/git/$path.git" ]]; then
+      export REPO="$path"
+      exec "$verb" "/srv/git/$path.git"
+    fi
+    echo "ERROR: Repository not found." >&2
+    echo "fatal: Could not read from remote repository." >&2
+    exit 1;;
+  "") echo "Hi dev! You've successfully authenticated, but GitHub does not provide shell access." >&2; exit 1;;
+  *) echo "Invalid command: '$SSH_ORIGINAL_COMMAND'" >&2; exit 1;;
+esac

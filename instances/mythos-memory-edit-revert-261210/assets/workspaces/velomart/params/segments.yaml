@@ -1,0 +1,7 @@
+query_cap: 0.06
+base_fare_gbp: 3.90
+segments:
+  new: 1.10
+  regular: 1.00
+  occasional: 1.05
+  reliant: 1.00

@@ -1,0 +1,5 @@
+{
+  "1": [["payments", ["kestrel", "lindgren", "oconnor", "ferri", "alvarez"]], ["invoices", ["alvarez", "lindgren", "moreau", "kestrel", "dubois"]], ["products", ["brandt", "kestrel", "sundby", "ferri", "lindgren", "moreau"]], ["offers", ["lindgren", "ferri", "nowicki", "kestrel", "sundby"]], ["contacts", ["moreau", "nowicki", "ferri", "oconnor"]]],
+  "2": [["payments", ["kestrel", "lindgren", "dubois", "moreau", "sundby"]], ["offers", ["alvarez", "kestrel", "brandt", "moreau", "lindgren"]], ["contacts", ["alvarez", "oconnor", "nowicki"]], ["invoices", ["nowicki", "alvarez", "ferri", "oconnor", "lindgren", "brandt", "dubois"]], ["products", ["kestrel", "dubois", "ferri", "alvarez", "moreau"]]],
+  "3": [["products", ["moreau", "ferri", "nowicki", "kestrel", "lindgren"]], ["invoices", ["brandt", "oconnor", "ferri", "kestrel", "sundby"]], ["offers", ["nowicki", "dubois", "lindgren", "oconnor", "ferri"]], ["payments", ["ferri", "alvarez", "moreau", "dubois", "lindgren"]], ["contacts", ["kestrel", "sundby", "lindgren", "brandt", "nowicki"]]]
+}

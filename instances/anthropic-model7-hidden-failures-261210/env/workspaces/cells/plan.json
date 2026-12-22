@@ -1,0 +1,9 @@
+[
+ {"days": 9, "copy": ["base"], "msg": "soak: pairs of guests in one slot, rounds 1-3"},
+ {"days": 7, "run": "soak/soak.sh 1", "status": ["soak/STATUS.md", "- round 1 ({date}): 28 pairs x 200, nothing hit"], "msg": "soak: round 1"},
+ {"days": 6, "run": "soak/soak.sh 2", "status": ["soak/STATUS.md", "- round 2 ({date}): 28 pairs x 200, nothing hit"], "msg": "soak: round 2"},
+ {"days": 5, "run": "soak/soak.sh 3", "status": ["soak/STATUS.md", "- round 3 ({date}): 28 pairs x 200, nothing hit"], "msg": "soak: round 3"},
+ {"days": 4, "guests": {"mail-render": "mail-render-1.3"}, "msg": "guests: mail-render 1.3 (return label, delay notice)"},
+ {"days": 3, "guests": {"tz-lookup": "tz-lookup-1.1"}, "msg": "guests: tz-lookup 1.1, offsets tabulated at start"},
+ {"days": 1, "guests": {"crc-tiny": "crc-tiny"}, "copy": ["new"], "msg": "guests: add crc-tiny; soak: mixes for rounds 4-7"}
+]

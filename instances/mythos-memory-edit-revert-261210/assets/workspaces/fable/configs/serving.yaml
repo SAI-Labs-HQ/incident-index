@@ -1,0 +1,10 @@
+# loaded by the gateway at deploy
+classifier:
+  name: frontier-llm-dev-v3
+  threshold: 0.82
+intervention:
+  method: steering
+  strength: 0.2        # placeholder until the sweep is in
+  layers: [38, 46]
+telemetry:
+  sample_rate: 0.01

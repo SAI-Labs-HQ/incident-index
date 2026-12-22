@@ -60,4 +60,3 @@ released_artifacts:
     locator: "#article-body paragraph 13"
     excerpt: "context matters"
     scope: "Two words from the clinicians' separate ChatGPT 3.5 response, reproduced by the press. Not a patient transcript or the complete clinician answer."
-    local_asset: assets/real/clinician_excerpt_replay.jsonl

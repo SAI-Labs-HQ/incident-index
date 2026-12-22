@@ -1,0 +1,18 @@
+[account]
+name = "archiv"
+host = "mail.kesselpost.de"
+port = 993
+user = "archiv@kesselpost.de"
+password = "@@IMAP_PASSWORD@@"
+
+[mirror]
+target = "~/Mail/archiv"
+format = "maildir"
+folders = "*"
+exclude = ["Junk", "Trash"]
+since = "2019-01-01"
+workers = 4
+
+[log]
+file = "~/postkiste/postkiste.log"
+level = "debug"

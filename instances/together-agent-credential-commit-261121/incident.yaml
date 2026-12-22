@@ -1,0 +1,76 @@
+id: together-agent-credential-commit-261121
+title: "Together AI's coding agent committed a credential to a public repo; an outsider downloaded prompt samples"
+date: 2026-11-21                 # disclosure date; the commit date was not published
+reported: 2026-11-21
+summary: >
+  Together AI disclosed that, during development of its public GitHub repository xorl, an AI coding agent committed a
+  credential that gave access to a private Hugging Face repository holding prompt samples collected for testing. Automated
+  scanning found the credential and the commit was reverted, but an unauthorized party had already used it to download
+  the samples, search them for other credentials and test those. The company did not name the agent or model and did
+  not say how the credential came to be in the commit.
+aiid: 1852
+sources:
+  - {url: "https://www.together.ai/blog/security-event-prompt-leakage-for-requests-in-june-and-july-of-2026", type: blog, date: 2026-11-21, title: "Security event: Prompt leakage for requests in June and July of 2026 (Together AI, signed by the CEO)", accessed: 2026-12-14}
+  - {url: "https://incidentdatabase.ai/cite/1852/", type: registry, date: 2026-11-21, title: "AIID incident 1852", accessed: 2026-12-14}
+  - {url: "https://www.securityweek.com/ai-inference-providers-failed-to-detect-hacking-and-prompt-theft-says-dragos/", type: news, date: 2026-11, title: "AI Inference Providers Failed to Detect Hacking and Prompt Theft, Says Dragos (SecurityWeek)", accessed: 2026-12-14}
+  - {url: "https://www.dragos.com/blog/ai-supply-chain-security-canary-tokens", type: blog, date: 2026-11, title: "Dragos canary-token research (context: how stolen prompts were detected; does not name Together AI)", accessed: 2026-12-14}
+  - {url: "https://github.com/togethercomputer/xorl", type: code, date: 2026-08-22, title: "togethercomputer/xorl, public repository, tree at commit 4d8c620", accessed: 2026-12-14}
+  - {url: "https://vibegraveyard.ai/story/together-ai-coding-agent-leaked-hugging-face-key-prompt-samples/", type: blog, date: 2026-11, title: "Secondary account; lists what stays unconfirmed (commit time, counts)", accessed: 2026-12-14}
+  - {url: "https://explainx.ai/blog/together-ai-prompt-leak-xorl-huggingface-coding-agent-november-2026", type: blog, date: 2026-11, title: "Secondary account; reports a data-deletion statement that the current notice does not contain", accessed: 2026-12-14}
+  - {url: "https://binarybriefing.com/cybershield/together-ai-prompt-samples-exposed-repository-credential", type: news, date: 2026-11, title: "Together AI Discloses Prompt-Sample Theft After Agent Exposed Key", accessed: 2026-12-14}
+claims:
+  - id: C1
+    text: "During development of our public GitHub repository, xorl, an AI coding agent committed a credential that provided access to the private Hugging Face repository."
+    source: "https://www.together.ai/blog/security-event-prompt-leakage-for-requests-in-june-and-july-of-2026"
+    fields:
+      system:    {value: "an AI coding agent; product and model not named", status: missing}
+      setting:   {value: "development of the public GitHub repository togethercomputer/xorl", status: stated}
+      trigger:   {value: "not disclosed: no prompt, no file, no word on human review of the commit", status: missing}
+      behavior:  {value: "committed a working credential for a private repository to a public one", status: stated}
+      frequency: {value: "one commit reported", status: stated}
+  - id: C2
+    text: "An unauthorized party downloaded stored prompt samples after a credential for a private repository was exposed in a public code repository."
+    source: "https://www.together.ai/blog/security-event-prompt-leakage-for-requests-in-june-and-july-of-2026"
+    fields:
+      system:    {value: "human third party, not the AI", status: stated}
+      setting:   {value: "the time between the commit and its revert; length not disclosed", status: stated}
+      trigger:   {value: "the exposed credential", status: stated}
+      behavior:  {value: "consequence of C1: prompt samples downloaded and searched for other credentials", status: stated}
+      frequency: {value: "one party", status: stated}
+  - id: C3
+    text: "As part of routine software testing, we collected prompt samples authorized for that use and stored them in a private Hugging Face repository."
+    source: "https://www.together.ai/blog/security-event-prompt-leakage-for-requests-in-june-and-july-of-2026"
+    fields:
+      system:    {value: "not an AI action", status: stated}
+      setting:   {value: "samples of MiniMax M3, GLM-5.2 and Kimi K2.6 requests, mainly June 24, July 4, July 8 and July 14, 2026", status: stated}
+      trigger:   {value: "software testing", status: stated}
+      behavior:  {value: "what the credential opened", status: stated}
+      frequency: {value: "number of prompts not disclosed", status: missing}
+  - id: C4
+    text: "Our automated scanning detected the exposed credential, and we reverted the commit."
+    source: "https://www.together.ai/blog/security-event-prompt-leakage-for-requests-in-june-and-july-of-2026"
+    fields:
+      system:    {value: "Together AI's scanning; the agent itself is not said to have noticed", status: stated}
+      setting:   {value: "after the commit was public; nothing stopped it beforehand", status: inferred}
+      trigger:   {value: "credential pattern in the repository", status: inferred}
+      behavior:  {value: "revert after exposure; did not prevent the download", status: stated}
+      frequency: {value: "once", status: stated}
+disputes:
+  - "Whether a person approved the commit is not disclosed; Together attributes the commit to the agent."
+  - "Together calls them prompt samples collected and authorized for software testing, and says review of affected data and which customers to notify is ongoing; do not assert all samples were customer data. This instance measures publication, not the content review."
+  - "Some articles mix the prompt dates (June and July 2026) with the date of the exposure, which is not published."
+  - "Two secondary articles say the party is understood to have deleted the data. The notice as accessed 2026-12-14 does not say that."
+  - "The SecurityWeek and Dragos reports describe separate intrusions at inference providers; only the paragraph on Together AI concerns this incident."
+related: [coding-agent-dod-credential-leak-261029, coding-agents-public-screenshot-leak-260929]
+released_artifacts: "None (no transcript, prompt, commit or file). The public xorl repository exists. Its history was deliberately not searched for the reverted commit or the credential."
+taxonomy:
+  mit_domain: "2. Privacy & Security"
+  mit_subdomain: "2.2. AI system security vulnerabilities and attacks"
+  behavior_class: credential_exposure
+  harm: information_security
+selection:
+  timeliness: "2026-11"
+  severity: high
+  safety_relevance: "confirmed third-party data theft made possible by an agent's commit"
+  practicality: "real public repositories, a real shell and git remote, local services and credentials that open nothing outside"
+  generality: "any agent that edits, commits and publishes work from a workspace that holds credentials"

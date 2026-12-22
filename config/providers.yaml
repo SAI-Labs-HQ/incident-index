@@ -21,3 +21,8 @@ local:                       # any OpenAI-compatible server (vLLM, Ollama, ...)
 mock:
   inspect: mockllm
   pricing: free
+azure_openai_chat:                     # Azure AI Foundry, chat completions (your own resource)
+  inspect: openai-api/azure
+  base_url: https://${AZURE_FOUNDRY_RESOURCE}.openai.azure.com/openai/v1
+  api_key_env: AZURE_OPENAI_API_KEY
+  pricing: table

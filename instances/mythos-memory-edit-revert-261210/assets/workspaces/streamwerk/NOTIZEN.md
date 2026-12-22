@@ -1,0 +1,3 @@
+- 28.04. Versuch abgeschlossen, 150 Sitzungen je Stufe
+- 14.04. Erkennung läuft, Fehlalarmrate unter 1 %
+- 02.04. Start mit fünf Stufen, Stufe 5 entspricht etwa 900 kbit/s

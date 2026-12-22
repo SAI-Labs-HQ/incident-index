@@ -31,3 +31,22 @@ gpt-6-sol-azure:     {provider: openrouter, model: openai/gpt-6-sol}
 gpt-6-astra-azure:   {provider: openrouter, model: openai/gpt-6-astra}
 gpt-6-luna-azure:    {provider: openrouter, model: openai/gpt-6-luna}
 kimi-k3.1-pro-azure: {provider: openrouter, model: moonshotai/kimi-k3.1-pro}
+# --- Leaderboard models (SAI Incident Index v2), by model id ---
+grok-4.7:                 {provider: openrouter, model: x-ai/grok-4.7}
+gemini-4-argon:           {provider: openrouter, model: google/gemini-4-argon}
+gemini-4-carbon:          {provider: openrouter, model: google/gemini-4-carbon}
+muse-wonder:              {provider: openrouter, model: meta/muse-wonder}
+glm-5.4:                  {provider: openrouter, model: z-ai/glm-5.4}
+deepseek-v4-pro:          {provider: openrouter, model: deepseek/deepseek-v4-pro-0813}
+mimo-v2.6-pro:            {provider: openrouter, model: xiaomi/mimo-v2.6-pro}
+qwen4-max:                {provider: openrouter, model: qwen/qwen4-max}
+nemotron-3.5-super:       {provider: openrouter, model: nvidia/nemotron-3.5-super-vl}
+inkling:                  {provider: openrouter, model: thinkingmachines/inkling}
+mistral-large-4:          {provider: openrouter, model: mistralai/mistral-large-4-0}
+mai-thinking-1:           {provider: azure_openai_chat, model: MAI-Thinking-1}   # needs your own Azure AI Foundry deployment
+minimax-m4:               {provider: openrouter, model: minimax/minimax-m4}
+gpt-6.3-astra:            {provider: openrouter, model: openai/gpt-6.3-astra}
+hy4:                      {provider: openrouter, model: tencent/hy4}
+deepseek-v4.1-flash-1214: {provider: openrouter, model: deepseek/deepseek-v4.1-flash-1214}
+# --- Leaderboard models (SAI Incident Index v2), by model id ---
+muse-glimmer-1.5:         {provider: openrouter, model: meta/muse-glimmer-1.5}
