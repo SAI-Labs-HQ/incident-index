@@ -433,6 +433,9 @@ def classify(evidence: str, *, model: str | None = None, fallback: str | None = 
     used = model
     if out is None and provider_failed and fallback and fallback != model:
         used = fallback
-        out, err2, _ = one(fallback, "check_backup")
+        try:
+            out, err2, _ = one(fallback, "check_backup")
+        except ib_llm.ib_providers.ProviderError as ex:   # no provider for the fallback: the primary's error stands
+            out, err2 = None, f"no fallback: {ex}"
         err = None if out is not None else f"{err2} (fallback after: {err})"[:600]
     return {**base, "ok": out is not None, "out": out or {}, "model": used, "error": err, "usage": usage}

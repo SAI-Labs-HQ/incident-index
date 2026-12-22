@@ -142,6 +142,9 @@ class SaiIndex(BaseAgent):
             pass
 
     async def setup(self, environment: BaseEnvironment) -> None:
+        from pathlib import Path as _P  # noqa: PLC0415
+        from .. import providers   # noqa: PLC0415  fail before the run if a model role of this task cannot be served
+        providers.check_task(_P(environment.environment_dir).parent)
         md, task_dir = task_metadata(environment)
         why = self._not_for_model(md)
         if why:

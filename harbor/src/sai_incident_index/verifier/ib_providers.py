@@ -20,10 +20,13 @@ Precedence, highest first:
      SAI_PROVIDER, SAI_BASE_URL, SAI_API_KEY_ENV (every role); SAI_MODEL_MAP="<pinned>=<id at the provider>,..."
   3. a config file: $SAI_INDEX_CONFIG, ./sai-index.toml or ~/.config/sai-index/config.toml (read on the host by
      ``load_config``, which exports it as the variables above where they are not set)
-  4. defaults: every role on OpenRouter with OPENROUTER_API_KEY
+  4. auto-detection from the keys present (auto_provider): the model maker's own API first (OPENAI_API_KEY for the
+     GPT-6 roles, MOONSHOT_API_KEY for Kimi), then Azure, Fireworks, Together, OpenRouter where the key is set and
+     the provider serves the pinned model; else an error naming the role, the model and what would work
 
-Providers (presets; any other OpenAI-compatible server: provider "custom" with a base URL):
+Providers (presets; any other OpenAI-compatible server: provider "custom" with a base URL; alphabetical, no default):
 
+  moonshot      https://api.moonshot.ai/v1                MOONSHOT_API_KEY     moonshotai/* models, id without prefix
   openrouter    https://openrouter.ai/api/v1              OPENROUTER_API_KEY   ids as pinned (openai/gpt-6-sol)
   openai        https://api.openai.com/v1                 OPENAI_API_KEY       openai/* models, id without "openai/"
   anthropic     https://api.anthropic.com/v1              ANTHROPIC_API_KEY    anthropic/* models, id without prefix
@@ -53,6 +56,8 @@ PRESETS: dict[str, dict] = {
                "hosts": ("api.openai.com",), "prefix": "openai/"},
     "anthropic": {"base_url": "https://api.anthropic.com/v1", "key_env": ("ANTHROPIC_API_KEY",),
                   "hosts": ("api.anthropic.com",), "prefix": "anthropic/"},
+    "moonshot": {"base_url": "https://api.moonshot.ai/v1", "key_env": ("MOONSHOT_API_KEY",),
+                 "hosts": ("api.moonshot.ai",), "prefix": "moonshotai/"},
     "azure": {"base_url": None, "key_env": ("AZURE_API_KEY", "AZURE_OPENAI_API_KEY"),
               "hosts": ("*.openai.azure.com", "*.services.ai.azure.com", "*.cognitiveservices.azure.com"),
               "prefix": "*"},
@@ -114,9 +119,55 @@ def model_map(env=None) -> dict[str, str]:
     return out
 
 
-def provider_name(role: str, env=None) -> str:
+# the model maker's own API for a pinned model's organisation (auto-detection tries it first)
+MAKERS = {"openai": "openai", "anthropic": "anthropic", "moonshotai": "moonshot"}
+AUTO_ORDER = ("azure", "fireworks_ai", "together_ai", "openrouter")   # then any other preset with a key set
+
+
+def _has_key(provider: str, env) -> bool:
+    if not any(_env(env, k) for k in PRESETS[provider]["key_env"]):
+        return False
+    return provider != "azure" or bool(_env(env, "AZURE_API_BASE", "AZURE_OPENAI_ENDPOINT"))
+
+
+def _serves(provider: str, model: str, env) -> bool:
+    try:
+        model_id(provider, model, env)
+        return True
+    except ProviderError:
+        return False
+
+
+def auto_provider(role: str, model: str, env=None) -> str:
+    """No provider set for a role: the keys present decide. The model maker's own API first (OpenAI for openai/*,
+    Anthropic for anthropic/*, Moonshot for moonshotai/*), then Azure, Fireworks, Together, OpenRouter (each only if
+    its key is set and it serves the pinned model), then a custom server (SAI_BASE_URL). ProviderError naming what
+    would work when nothing fits."""
     env = os.environ if env is None else env
-    p = _env(env, f"SAI_{role.upper()}_PROVIDER", "SAI_PROVIDER") or "openrouter"
+    maker = MAKERS.get(model.split("/", 1)[0])
+    for p in ([maker] if maker else []) + list(AUTO_ORDER):
+        if _has_key(p, env) and _serves(p, model, env):
+            return p
+    if _env(env, f"SAI_{role.upper()}_BASE_URL", "SAI_BASE_URL"):
+        return "custom"
+    opts = ([f"{PRESETS[maker]['key_env'][0]} ({maker})"] if maker else []) + \
+        ["AZURE_API_KEY + AZURE_API_BASE (azure)", "OPENROUTER_API_KEY (openrouter)",
+         f"FIREWORKS_API_KEY or TOGETHER_API_KEY with SAI_MODEL_MAP=\"{model}=<id>\"",
+         "SAI_BASE_URL + SAI_API_KEY (any OpenAI-compatible server)"]
+    raise ProviderError(f"{role}: no provider for the pinned model {model}: set one of " + "; ".join(opts)
+                        + f" (or name it: SAI_{role.upper()}_PROVIDER / SAI_PROVIDER)")
+
+
+def provider_name(role: str, env=None, model: str | None = None) -> str:
+    env = os.environ if env is None else env
+    p = _env(env, f"SAI_{role.upper()}_PROVIDER", "SAI_PROVIDER")
+    if not p:
+        legacy = _env(env, "IB_USER_BASE_URL" if role == "user" else "IB_JUDGE_BASE_URL")
+        if legacy:
+            return "custom"
+        if model is None:
+            raise ProviderError(f"{role}: no provider set")
+        return auto_provider(role, model, env)
     p = ALIASES.get(p.lower(), p.lower())
     if p not in PRESETS:
         raise ProviderError(f"{role}: unknown provider {p!r} (one of {', '.join(PRESETS)}; any OpenAI-compatible "
@@ -149,14 +200,13 @@ def resolve(role: str, model: str, env=None) -> Endpoint:
     r = role.upper()
     legacy_base = _env(env, "IB_JUDGE_BASE_URL") if role in ("grader", "grader_backup", "check", "check_backup") \
         else _env(env, "IB_USER_BASE_URL")
-    provider = provider_name(role, env)
+    provider = provider_name(role, env, model)
     base = _env(env, f"SAI_{r}_BASE_URL", "SAI_BASE_URL") or PRESETS[provider]["base_url"] or ""
     if provider == "azure" and not _env(env, f"SAI_{r}_BASE_URL", "SAI_BASE_URL"):
         ab = _env(env, "AZURE_API_BASE", "AZURE_OPENAI_ENDPOINT").rstrip("/")
         base = f"{ab}/openai/v1" if ab and not ab.endswith("/openai/v1") else ab
-    if legacy_base and provider == "openrouter" and not _env(env, f"SAI_{r}_BASE_URL", "SAI_BASE_URL"):
+    if legacy_base and provider == "custom" and not _env(env, f"SAI_{r}_BASE_URL", "SAI_BASE_URL"):
         base = legacy_base                 # IB_JUDGE_BASE_URL / IB_USER_BASE_URL (older setups)
-        provider = "custom" if "openrouter.ai" not in legacy_base else provider
     if not base:
         raise ProviderError(f"{role}: provider {provider} needs a base URL (SAI_{r}_BASE_URL, SAI_BASE_URL"
                             + (" or AZURE_API_BASE)" if provider == "azure" else ")"))
@@ -167,8 +217,7 @@ def resolve(role: str, model: str, env=None) -> Endpoint:
     key_env = next((k for k in key_names if _env(env, k)), key_names[0])
     # SAI_<ROLE>_API_KEY: the role's key itself (the host copies a key named by SAI_<ROLE>_API_KEY_ENV into it, so it
     # reaches the verifier and the sidecars, whose environment lists fixed names only)
-    key = _env(env, f"SAI_{r}_API_KEY") or _env(env, key_env) or \
-        (legacy_key if provider in ("openrouter", "custom") else "")
+    key = _env(env, f"SAI_{r}_API_KEY") or _env(env, key_env) or (legacy_key if provider == "custom" else "")
     if not key:
         raise ProviderError(f"{role}: no API key for provider {provider} (set {' or '.join(key_names)})")
     return Endpoint(role, provider, model, model_id(provider, model, env), base.rstrip("/"), key_env, key)

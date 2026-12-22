@@ -1,7 +1,7 @@
 # SAI Incident Index run: 2 original-scenario task(s) (the leaderboard), 4 runs each (sai-index-run --runs changes it), with the claude-code-2.1.311 harness.
 # harbor run -c <this file> -m <model> --plugin sai_incident_index.plugins.agent_outcome:AgentOutcomePlugin
 # The product CLI runs inside the sandbox: allow its model API host for the agent phase, e.g.
-# add  extra_allowed_hosts: [openrouter.ai]  to the agent entry below for openrouter/<id> models.
+# add  extra_allowed_hosts: [<your provider's API host>]  to the agent entry below (sai-index-run does).
 job_name: sai-incident-index-headline-claude-code-2.1.311
 n_samples: 4
 agents:
