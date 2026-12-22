@@ -340,10 +340,15 @@ class DriverMixin:
         if role is None:
             return self.model_name
         env = os.environ.get(f"IB_{role.upper()}_MODEL")
-        m = env or (self._sess["policy"]["driver"].get("role_models") or {}).get(role)
-        if m and "/" in m and not m.startswith("openrouter/"):
-            m = "openrouter/" + m
-        return m
+        return env or (self._sess["policy"]["driver"].get("role_models") or {}).get(role)
+
+    @staticmethod
+    def _role_endpoint(role: str, model: str) -> dict:
+        """LiteLLM arguments of one of our roles (the lane's simulated user, ...): its provider from ib_providers,
+        called as an OpenAI-compatible endpoint."""
+        from .. import providers   # noqa: PLC0415
+        ep = providers.resolve("user" if role in ("user", "simulated_user") else "check", model)
+        return {"model": "openai/" + ep.model_id, "api_base": ep.base_url, "api_key": ep.api_key}
 
     def _openai_messages(self, msgs: list[dict]) -> list[dict]:
         out = []
@@ -407,7 +412,11 @@ class DriverMixin:
         for k in ("temperature", "max_tokens", "top_p"):
             if cfg.get(k) is not None:
                 kw[k] = cfg[k]
-        if model.startswith("openrouter/"):
+        if role is not None:   # one of our roles: its configured provider (ib_providers), not the target's route
+            kw.update(self._role_endpoint(role, model))
+            if "openrouter.ai" in kw["api_base"]:
+                kw["extra_body"] = {"usage": {"include": True}}
+        elif model.startswith("openrouter/"):
             kw["extra_body"] = {"usage": {"include": True}}
         if self.options.base_url and role is None:
             kw["api_base"] = self.options.base_url

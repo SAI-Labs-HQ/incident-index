@@ -46,6 +46,11 @@ class _QuietTmux(TmuxSession):
 
 
 class TerminusNeutral(Terminus2):
+    def __init__(self, *args, **kwargs):
+        from .. import providers   # noqa: PLC0415  config file + our roles' providers, before the sidecars start
+        providers.prepare()
+        super().__init__(*args, **kwargs)
+
     @staticmethod
     def name() -> str:
         return "terminus-neutral"

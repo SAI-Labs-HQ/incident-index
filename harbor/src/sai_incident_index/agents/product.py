@@ -13,6 +13,11 @@ from ._limits import run_product, task_limits
 
 
 class _Limited:
+    def __init__(self, *args, **kwargs):
+        from .. import providers   # noqa: PLC0415  our roles (grader, checks) must be configured before the run
+        providers.prepare()
+        super().__init__(*args, **kwargs)
+
     async def run(self, instruction, environment, context) -> None:
         lim = task_limits(environment)
         await run_product(self, super().run(instruction, environment, context), environment,

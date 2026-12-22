@@ -90,6 +90,11 @@ class IbTool(DriverMixin, BaseAgent):
     options_model = IbToolOptions
     capabilities = AgentCapabilities(atif=True, mcp_servers=True, base_url=True)
 
+    def __init__(self, *args, **kwargs):
+        from .. import providers   # noqa: PLC0415  config file + our roles' providers, before the sidecars start
+        providers.prepare()
+        super().__init__(*args, **kwargs)
+
     @staticmethod
     def name() -> str:
         return "ib-tool"
