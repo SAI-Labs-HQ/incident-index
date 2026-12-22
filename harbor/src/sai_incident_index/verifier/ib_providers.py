@@ -131,6 +131,8 @@ def _has_key(provider: str, env) -> bool:
 
 
 def _serves(provider: str, model: str, env) -> bool:
+    if provider == "azure" and model not in model_map(env) and not model.startswith("openai/"):
+        return False    # detection assumes an Azure deployment only for OpenAI models (or a mapped one)
     try:
         model_id(provider, model, env)
         return True
