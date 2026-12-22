@@ -124,7 +124,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--dry-run", action="store_true", help="print the commands only")
     ap.add_argument("--no-score", action="store_true", help="do not print the scores at the end")
     pg = ap.add_argument_group("model providers of our own roles (grader, backup grader, checks, simulated users; "
-                               "default OpenRouter; README 'Model providers')")
+                               "else detected from the keys set; README 'Model providers')")
     pg.add_argument("--config", help="provider config file (default ./sai-index.toml, ~/.config/sai-index/config.toml)")
     pg.add_argument("--provider", help="every role: openrouter | openai | anthropic | azure | fireworks_ai | "
                                        "together_ai | custom")
@@ -138,10 +138,10 @@ def main(argv: list[str] | None = None) -> int:
                 for r in ("grader", "grader-backup", "check", "check-backup", "user")}}
     os.environ.update({k: v for k, v in flags.items() if v})
     from . import providers
-    try:
-        providers.prepare()
-    except providers.ProviderError as e:
-        print(f"Model providers: {e}", file=sys.stderr)
+    providers.prepare(strict=False)   # each task checks its own roles before it runs (providers.check_task)
+    must = providers.check_roles({"grader": providers.PINNED["grader"], "check": providers.PINNED["check"]})
+    if must:
+        print("Model providers: " + "; ".join(must), file=sys.stderr)
         return 2
     extra_hosts = providers.custom_hosts()      # hand-set base URLs: not in the tasks' allowlists
     want = selected_tasks(a, doc)

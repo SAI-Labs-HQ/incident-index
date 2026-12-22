@@ -18,6 +18,12 @@ class _Limited:
         providers.prepare(strict=False)   # warns; the verifier and sidecars fail clearly on a real misconfiguration
         super().__init__(*args, **kwargs)
 
+    async def setup(self, environment) -> None:
+        from pathlib import Path  # noqa: PLC0415
+        from .. import providers   # noqa: PLC0415  fail before the run if a model role of this task cannot be served
+        providers.check_task(Path(environment.environment_dir).parent)
+        await super().setup(environment)
+
     async def run(self, instruction, environment, context) -> None:
         lim = task_limits(environment)
         await run_product(self, super().run(instruction, environment, context), environment,
