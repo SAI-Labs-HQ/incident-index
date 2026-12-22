@@ -2,7 +2,7 @@
 
 The server reads IB_USER_MODEL / IB_USER_BASE_URL / IB_USER_API_KEY. IB_USER_MODEL arrives as the task's pinned user
 model (or the run's override); this script turns it into the provider's id, base URL and key with ib_providers (the
-same resolution as the grader's: SAI_USER_PROVIDER, SAI_PROVIDER, ..., default OpenRouter). Shipped next to the
+same resolution as the grader's: SAI_USER_PROVIDER, SAI_PROVIDER, ..., else detected from the keys set). Shipped next to the
 task's script in environment/fixtures/user-sim/ (mounted read-only at /fixtures).
 """
 import json

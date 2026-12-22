@@ -249,7 +249,10 @@ def run_sync(name: str, inputs: dict, *, model: str | None = None, caller: str =
     fb = os.environ.get("IB_STOP_FALLBACK_MODEL", DEFAULT_FALLBACK) or None
     if r.ok or not provider_failed or not fb or fb == model:
         return r
-    r2, _ = _call(check, fb, prompt, inputs, role="check_backup")
+    try:
+        r2, _ = _call(check, fb, prompt, inputs, role="check_backup")
+    except ib_llm.ib_providers.ProviderError as ex:   # no provider for the fallback: the primary's error stands
+        return Result(False, {}, "", model, error=f"{r.error}; no fallback: {ex}", usage=r.usage)
     USAGE.extend(r2.usage)
     return r2
 

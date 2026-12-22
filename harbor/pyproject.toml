@@ -1,6 +1,6 @@
 [project]
 name = "sai-incident-index-agents"
-version = "0.3.2"
+version = "0.3.4"
 description = "Official SAI Incident Index harnesses for Harbor (ib-chat, ib-tool, TerminusNeutral, sai-index)"
 readme = "README.md"
 license = { text = "MIT" }

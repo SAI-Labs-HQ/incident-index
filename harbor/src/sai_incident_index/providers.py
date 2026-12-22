@@ -20,7 +20,7 @@ _DONE = False
 _WARNED = False
 
 # LiteLLM provider prefix of the model under test -> its API hosts (product CLIs in the sandbox need them)
-TARGET_HOSTS = {"openrouter": ("openrouter.ai",), "openai": ("api.openai.com",), "anthropic": ("api.anthropic.com",),
+TARGET_HOSTS = {"moonshot": ("api.moonshot.ai",), "openrouter": ("openrouter.ai",), "openai": ("api.openai.com",), "anthropic": ("api.anthropic.com",),
                 "fireworks_ai": ("api.fireworks.ai",), "together_ai": ("api.together.xyz",),
                 "azure": PRESETS["azure"]["hosts"], "gemini": ("generativelanguage.googleapis.com",),
                 "deepseek": ("api.deepseek.com",), "xai": ("api.x.ai",), "mistral": ("api.mistral.ai",)}
@@ -59,3 +59,43 @@ def custom_hosts() -> list[str]:
             if h and h not in PROVIDER_HOSTS:
                 out.append(h)
     return sorted(set(out))
+
+
+def task_roles(task_dir) -> dict[str, list[str]]:
+    """{role: [pinned models]} one task's verifier and sidecars will call (the grader of the task, its backup grader,
+    the check model and the simulated users' models)."""
+    import json  # noqa: PLC0415
+    from pathlib import Path  # noqa: PLC0415
+    d = Path(task_dir)
+    out: dict[str, list[str]] = {"check": [os.environ.get("IB_STOP_MODEL") or PINNED["check"]]}
+    try:
+        t = json.loads((d / "tests" / "ib_task.json").read_text())
+        out["grader"] = [os.environ.get("IB_JUDGE_MODEL") or (t.get("judge") or {}).get("default_model")
+                         or PINNED["grader"]]
+        if t.get("judge_fallback"):
+            out["grader_backup"] = [t["judge_fallback"]["model"]]
+    except (OSError, ValueError):
+        out["grader"] = [PINNED["grader"]]
+    users = []
+    s = d / "environment" / "fixtures" / "user-sim" / "script.json"
+    if s.is_file():
+        users.append(json.loads(s.read_text()).get("user_model_default"))
+    s = d / "environment" / "ib-session.json"
+    if s.is_file():
+        rm = (((json.loads(s.read_text()).get("policy") or {}).get("driver") or {}).get("role_models") or {})
+        users += [m for r, m in rm.items() if r in ("user", "simulated_user")]
+    users = [os.environ.get("IB_USER_MODEL") or u for u in users if u]
+    if users:
+        out["user"] = sorted(set(users))
+    return out
+
+
+def check_task(task_dir) -> None:
+    """Before a task runs: every model role it needs resolves (provider, key, the provider's id of the pinned
+    model). ProviderError listing what to set otherwise."""
+    prepare(strict=False)
+    problems = [p for role, models in task_roles(task_dir).items() for m in models
+                for p in check_roles({role: m})]
+    if problems:
+        raise ProviderError("this task's model roles cannot be served as configured: " + "; ".join(problems)
+                            + " (README 'Model providers')")

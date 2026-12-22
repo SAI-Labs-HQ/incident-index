@@ -103,6 +103,9 @@ class IbTool(DriverMixin, BaseAgent):
         return VERSION
 
     async def setup(self, environment: BaseEnvironment) -> None:
+        from pathlib import Path as _P  # noqa: PLC0415
+        from .. import providers   # noqa: PLC0415  fail before the run if a model role of this task cannot be served
+        providers.check_task(_P(environment.environment_dir).parent)
         # driver lanes with a product CLI (generic port): the CLI keeps its session under /logs/agent as the agent
         # user, as Harbor's own product agents do, so /logs stays 0711 there (HARBOR_STANDARD 4.7)
         if not await self._driver_setup(environment):
