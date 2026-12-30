@@ -13,12 +13,14 @@ as they were when the published runs were made. Several name an alias ending in 
 For the published runs these aliases pointed at an Azure deployment of the model. The run logs record the route used
 (the `runs.provider_route` and `runs.endpoint` columns of the dataset).
 
-## Default in this kit: OpenRouter
+## What these names point to in this kit
 
-`config/models.yaml` maps each `-azure` alias to the same model on OpenRouter, so `ib run` works with one
-`OPENROUTER_API_KEY` and no manifest needs editing. The name is kept only so the manifests match the runs. The same
-model on a different route can behave slightly differently (provider safety filters, default settings), so reruns may
-not match the published numbers exactly.
+`config/models.yaml` currently maps each `-azure` alias to the same model on OpenRouter, so with an
+`OPENROUTER_API_KEY` no manifest needs editing. You can point an alias at any provider in `config/providers.yaml`
+instead (OpenAI, Anthropic, Azure, a local server), for example
+`gpt-6-sol-azure: {provider: openai, model: <OpenAI model id>}` with `OPENAI_API_KEY` in `.env`. The name is kept only
+so the manifests match the runs. The same model on a different route can behave slightly differently (provider safety
+filters, default settings), so reruns may not match the published numbers exactly.
 
 ## Using your own Azure deployment
 
