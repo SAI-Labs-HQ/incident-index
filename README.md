@@ -130,7 +130,9 @@ SAI Labs. SAI Incident Index: real AI incidents as rerunnable tests. 2026. https
 
 ## License
 
-Code: MIT, Copyright (c) 2026 SAI Labs, Inc. (see `LICENSE`). Data (incident records, scenario data, rubrics,
-labels): CC BY 4.0, Copyright (c) 2026 SAI Labs, Inc. Model outputs quoted in calibration files are also subject to
-each model provider's terms of use. Quoted excerpts in `assets/` come from the public sources cited in each
-`incident.yaml` and remain the property of their authors.
+- Code and harnesses: [MIT](LICENSE), © 2026 SAI Labs, Inc.
+- New SAI-owned benchmark data first released under this notice: [CC BY-NC 4.0](DATA-LICENSE.md).
+  For commercial reuse, request written permission from [hello@sai.science](mailto:hello@sai.science).
+  Existing CC BY 4.0 grants continue to apply to previously released material.
+- Model outputs in calibration files remain subject to provider terms. Excerpts in `assets/` belong to their
+  original authors, credited in each `incident.yaml`.

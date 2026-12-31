@@ -100,4 +100,6 @@ replaces the grader; results with another grader are not index numbers).
 
 Methodology: https://sai.science/safety-incident/methodology
 
-License: MIT, Copyright (c) 2026 SAI Labs, Inc.
+Harness and scorer code: [MIT](LICENSE), © 2026 SAI Labs, Inc.
+Dataset permissions are separate. Check the version on [Harbor Hub](https://hub.harborframework.com/orgs/sai-labs/datasets/sai-incident-index)
+and the [data license](../DATA-LICENSE.md). For commercial reuse of restricted data, contact [hello@sai.science](mailto:hello@sai.science).
